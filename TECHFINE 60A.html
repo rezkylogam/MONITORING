@@ -261,109 +261,6 @@
       }
     }
 
-          function initChart(labels, datasets) {
-      const ctx = document.getElementById('lineChart').getContext('2d');
-      if (chart) chart.destroy();
-      chart = new Chart(ctx, {
-        type: 'line',
-        data: { labels: labels, datasets: datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            zoom: {
-              pan: { enabled: true, mode: 'x', modifierKey: 'shift' },
-              zoom: { wheel: { enabled: true, speed: 0.1 }, pinch: { enabled: true }, mode: 'x' }
-            }
-          },
-          scales: {
-            x: { ticks: { color: '#94a3b8', maxTicksLimit: 12 }, grid: { color: 'rgba(48,54,61,0.4)' } },
-            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(48,54,61,0.4)' } }
-          },
-          animation: { duration: 0 }
-        }
-      });
-    }
-
-    function parseCSVData(csvData) {
-      const lines = csvData.trim().split('\n');
-      const labels = [];
-      const dataSets = {};
-      
-      lines.forEach(function(line, index) {
-        const columns = line.split(',');
-        if (index === 0) {
-          columns.slice(1).forEach(function(col) { dataSets[col.trim()] = []; });
-        } else if (columns.length > 1) {
-          labels.push(columns.trim().substring(0, 5));
-          columns.slice(1).forEach(function(value, i) {
-            const colName = Object.keys(dataSets)[i];
-            if (colName) dataSets[colName].push(parseFloat(value));
-          });
-        }
-      });
-      
-      datasets = Object.keys(dataSets).map(function(name, i) {
-        return {
-          label: name,
-          data: dataSets[name],
-          borderColor: colorPool[i % colorPool.length],
-          borderWidth: 2,
-          fill: false,
-          hidden: i >= 3,
-          pointRadius: 1,
-          tension: 0.3
-        };
-      });
-      
-      initChart(labels, datasets);
-      createCheckboxes();
-    }
-
-    function createCheckboxes() {
-      const container = document.getElementById('checkboxContainer');
-      container.innerHTML = '';
-      datasets.forEach(function(dataset, index) {
-        const div = document.createElement('div');
-        div.className = 'flex items-center p-2 rounded-lg bg-dark-bg cursor-pointer';
-        div.innerHTML = '<input type="checkbox" id="cb-' + index + '" ' + (!dataset.hidden ? 'checked' : '') + ' class="mr-2 h-4 w-4" style="accent-color:' + dataset.borderColor + '">' +
-                        '<label for="cb-' + index + '" class="text-sm font-medium cursor-pointer" style="color:' + dataset.borderColor + '">' + dataset.label + '</label>';
-        div.querySelector('input').addEventListener('change', function(e) {
-          datasets[index].hidden = !e.target.checked;
-          chart.update();
-        });
-        container.appendChild(div);
-      });
-    }
-
-    function showLoader() { document.getElementById('loader').classList.remove('hidden'); }
-    function hideLoader() { document.getElementById('loader').classList.add('hidden'); }
-
-    document.getElementById('requestButton').addEventListener('click', function() {
-      const selectedDate = datePicker.input.value;
-      if (!selectedDate) return showCustomAlert("Peringatan", "Pilih tanggal terlebih dahulu.");
-      client.send(cmdTopic, "1#" + selectedDate);
-      is_request_log = true;
-      csv_like_data = "";
-      showLoader();
-    });
-
-    document.getElementById('exportButton').addEventListener('click', function() {
-      if (!csv_like_data) return showCustomAlert('Peringatan', 'Belum ada data log untuk diekspor.');
-      const blob = new Blob([csv_like_data], { type: 'text/csv' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'mppt-log-' + datePicker.input.value.replace(/\//g, '-') + '.csv';
-      a.click();
-    });
-
-    initChart([], []);
-    connectMQTT();
-  </script>
-</body>
-</html>
-
 #include <WiFi.h>
 #include <WebServer.h>
 #include <Preferences.h>
@@ -669,3 +566,106 @@ void loop() {
     writeLogToSD();
   }
 }
+
+    function initChart(labels, datasets) {
+      const ctx = document.getElementById('lineChart').getContext('2d');
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: labels, datasets: datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            zoom: {
+              pan: { enabled: true, mode: 'x', modifierKey: 'shift' },
+              zoom: { wheel: { enabled: true, speed: 0.1 }, pinch: { enabled: true }, mode: 'x' }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 12 }, grid: { color: 'rgba(48,54,61,0.4)' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(48,54,61,0.4)' } }
+          },
+          animation: { duration: 0 }
+        }
+      });
+    }
+
+    function parseCSVData(csvData) {
+      const lines = csvData.trim().split('\n');
+      const labels = [];
+      const dataSets = {};
+      
+      lines.forEach(function(line, index) {
+        const columns = line.split(',');
+        if (index === 0) {
+          columns.slice(1).forEach(function(col) { dataSets[col.trim()] = []; });
+        } else if (columns.length > 1) {
+          labels.push(columns.trim().substring(0, 5));
+          columns.slice(1).forEach(function(value, i) {
+            const colName = Object.keys(dataSets)[i];
+            if (colName) dataSets[colName].push(parseFloat(value));
+          });
+        }
+      });
+      
+      datasets = Object.keys(dataSets).map(function(name, i) {
+        return {
+          label: name,
+          data: dataSets[name],
+          borderColor: colorPool[i % colorPool.length],
+          borderWidth: 2,
+          fill: false,
+          hidden: i >= 3,
+          pointRadius: 1,
+          tension: 0.3
+        };
+      });
+      
+      initChart(labels, datasets);
+      createCheckboxes();
+    }
+
+    function createCheckboxes() {
+      const container = document.getElementById('checkboxContainer');
+      container.innerHTML = '';
+      datasets.forEach(function(dataset, index) {
+        const div = document.createElement('div');
+        div.className = 'flex items-center p-2 rounded-lg bg-dark-bg cursor-pointer';
+        div.innerHTML = '<input type="checkbox" id="cb-' + index + '" ' + (!dataset.hidden ? 'checked' : '') + ' class="mr-2 h-4 w-4" style="accent-color:' + dataset.borderColor + '">' +
+                        '<label for="cb-' + index + '" class="text-sm font-medium cursor-pointer" style="color:' + dataset.borderColor + '">' + dataset.label + '</label>';
+        div.querySelector('input').addEventListener('change', function(e) {
+          datasets[index].hidden = !e.target.checked;
+          chart.update();
+        });
+        container.appendChild(div);
+      });
+    }
+
+    function showLoader() { document.getElementById('loader').classList.remove('hidden'); }
+    function hideLoader() { document.getElementById('loader').classList.add('hidden'); }
+
+    document.getElementById('requestButton').addEventListener('click', function() {
+      const selectedDate = datePicker.input.value;
+      if (!selectedDate) return showCustomAlert("Peringatan", "Pilih tanggal terlebih dahulu.");
+      client.send(cmdTopic, "1#" + selectedDate);
+      is_request_log = true;
+      csv_like_data = "";
+      showLoader();
+    });
+
+    document.getElementById('exportButton').addEventListener('click', function() {
+      if (!csv_like_data) return showCustomAlert('Peringatan', 'Belum ada data log untuk diekspor.');
+      const blob = new Blob([csv_like_data], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mppt-log-' + datePicker.input.value.replace(/\//g, '-') + '.csv';
+      a.click();
+    });
+
+    initChart([], []);
+    connectMQTT();
+  </script>
+</body>
+</html>
