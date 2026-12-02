@@ -2007,20 +2007,7 @@
       else if (batt.soc > 30) socBar.className = 'progress-fill bg-yellow-500';
       else socBar.className = 'progress-fill bg-red-500';
 
-      // Blink LED
-      const led = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
-      led.classList.add("active");
-      setTimeout(() => led.classList.remove("active"), 250);
-
-      // Set timeout untuk remove card
-      cardTimers[cardId] = setTimeout(() => {
-        let c = document.getElementById(cardId);
-        if (c) {
-          c.remove();
-          removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
-        }
-        delete cardTimers[cardId];
-      }, 30000);
+      blinkUnitIndicators(batt);
     });
     
     updateConnectionCount();
@@ -4081,7 +4068,6 @@ function updateModal() {
         if (barEl && barEl.style.height !== newHeight) barEl.style.height = newHeight;
         if (voltEl && voltEl.textContent !== newVoltText) voltEl.textContent = newVoltText;
       }
-      container.appendChild(card);
     });
   }
   
@@ -4160,7 +4146,6 @@ function updateModal() {
       document.getElementById(`tbl-curr-${uid}`).innerHTML = `${batt.current}<span class="digital-3d-unit">A</span>`;
       document.getElementById(`tbl-pow-${uid}`).innerHTML = `${powerVal}<span class="digital-3d-unit">W</span>`;
       document.getElementById(`tbl-temp-${uid}`).innerHTML = (batt.temp || '--').replace(/°C/g, '<span class="digital-3d-unit">°C</span>');
-      tbody.appendChild(tr);
     });
   }
 
