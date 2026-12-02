@@ -2094,6 +2094,20 @@ function blinkUnitIndicators(batt) {
       if (el) el.classList.remove("batt-icon-pulse-green");
     }, 280);
   }
+
+  // 4. Reset Timer 30 Detik agar kartu di Card 2 & Table tidak hilang/berkedip!
+  const cardId = `card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
+  if (cardTimers[cardId]) {
+    clearTimeout(cardTimers[cardId]);
+  }
+  cardTimers[cardId] = setTimeout(() => {
+    let c = document.getElementById(cardId);
+    if (c) {
+      c.remove();
+      removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
+    }
+    delete cardTimers[cardId];
+  }, 30000);
 }
 
 function scheduleSmoothUiUpdate() {
@@ -4067,6 +4081,7 @@ function updateModal() {
         if (barEl && barEl.style.height !== newHeight) barEl.style.height = newHeight;
         if (voltEl && voltEl.textContent !== newVoltText) voltEl.textContent = newVoltText;
       }
+      container.appendChild(card);
     });
   }
   
@@ -4145,6 +4160,7 @@ function updateModal() {
       document.getElementById(`tbl-curr-${uid}`).innerHTML = `${batt.current}<span class="digital-3d-unit">A</span>`;
       document.getElementById(`tbl-pow-${uid}`).innerHTML = `${powerVal}<span class="digital-3d-unit">W</span>`;
       document.getElementById(`tbl-temp-${uid}`).innerHTML = (batt.temp || '--').replace(/°C/g, '<span class="digital-3d-unit">°C</span>');
+      tbody.appendChild(tr);
     });
   }
 
