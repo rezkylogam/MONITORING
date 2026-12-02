@@ -62,7 +62,7 @@
     
 /* Susunan Khusus HP Android & iPhone (Ukuran Teks Tetap) */
 @media (max-width: 1023px) {
-  .battery-card, .summary-card {
+  .battery-card, .summary-card, .card2-box {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background-color: rgba(17, 24, 39, 0.72) !important;
@@ -889,8 +889,10 @@
 <style>
   /* === GAYA KHUSUS TAMPILAN CARD 2 === */
   .card2-box {
-    background-color: #141517;
-    border: 1px solid #26282c;
+    background-color: rgba(31, 41, 55, 0.40);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 1.25rem;
     padding: 1.15rem;
     color: #f3f4f6;
@@ -901,18 +903,18 @@
   .card2-box:hover { transform: translateY(-4px); border-color: #3f434a; }
 
   .card2-status-pill {
-    background-color: #18231d;
-    border: 1px solid #224433;
-    border-radius: 0.75rem;
-    padding: 0.5rem 0.85rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 1.1rem;
-  }
-  .card2-status-pill.is-discharging { background-color: #271b16; border-color: #522e1e; }
-  .card2-status-pill.is-standby { background-color: #1c1e22; border-color: #333740; }
+   background-color: rgba(24, 35, 29, 0.55);
+   border: 1px solid rgba(34, 68, 51, 0.7);
+   border-radius: 0.75rem;
+   padding: 0.5rem 0.85rem;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.75rem;
+   margin-bottom: 1.1rem;
+ }
+  .card2-status-pill.is-discharging { background-color: rgba(39, 27, 22, 0.55); border-color: rgba(82, 46, 30, 0.7); }
+  .card2-status-pill.is-standby { background-color: rgba(28, 30, 34, 0.55); border-color: rgba(51, 55, 64, 0.7); }
 
   .card2-flow-track {
     flex: 1; height: 2px;
@@ -953,15 +955,15 @@
   }
 
   .card2-metrics-box {
-    flex: 1; background-color: #191b1f; border: 1px solid #2b2e35;
-    border-radius: 0.9rem; padding: 0.8rem 0.6rem;
-    display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;
-  }
-  .card2-temp-chip {
-    background-color: #191b1f; border: 1px solid #2b2e35;
-    border-radius: 0.65rem; padding: 0.4rem 0.7rem; font-size: 0.76rem;
-    color: #e5e7eb; display: inline-flex; align-items: center; gap: 0.35rem;
-  }
+   flex: 1; background-color: rgba(17, 24, 39, 0.45); border: 1px solid rgba(255, 255, 255, 0.1);
+   border-radius: 0.9rem; padding: 0.8rem 0.6rem;
+   display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;
+ }
+ .card2-temp-chip {
+   background-color: rgba(17, 24, 39, 0.45); border: 1px solid rgba(255, 255, 255, 0.1);
+   border-radius: 0.65rem; padding: 0.4rem 0.7rem; font-size: 0.76rem;
+   color: #e5e7eb; display: inline-flex; align-items: center; gap: 0.35rem;
+ }
 
   .card2-cells-grid {
     display: grid; grid-template-columns: repeat(15, minmax(0, 1fr));
@@ -969,8 +971,8 @@
   }
   .card2-cell-col { display: flex; flex-direction: column; align-items: center; }
   .card2-cell-bar-wrap {
-    width: 100%; height: 50px; background-color: #1c1f24;
-    border: 1px solid #2e323b; border-radius: 4px; padding: 1.5px;
+    width: 100%; height: 50px; background-color: rgba(17, 24, 39, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 4px; padding: 1.5px;
     display: flex; align-items: flex-end; overflow: hidden;
   }
   .card2-cell-bar-fill {
