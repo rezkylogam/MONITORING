@@ -170,7 +170,7 @@
   #batteryGrid .battery-card { padding: 1.65rem !important; }
   #batteryGrid .battery-card h3 { font-size: 1.75rem !important; line-height: 2.15rem !important; }
   #batteryGrid .battery-card h3 span { font-size: 1.45rem !important; }
-  #batteryGrid .led { width: 17px !important; height: 17px !important; }
+  #batteryGrid .led, #batteryCard2Grid .led { width: 17px !important; height: 17px !important; }
   #batteryGrid .battery-card .mb-4 span { font-size: 1.35rem !important; }
   #batteryGrid .mini-batt-body { height: 24px !important; }
   #batteryGrid .mini-batt-cap { height: 14px !important; width: 7px !important; }
@@ -2138,10 +2138,10 @@ if (cyclesElem) {
       }
     }
 
-    const led = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
-    if (led) {
-      led.classList.add("active");
-      setTimeout(() => led.classList.remove("active"), 250);
+    const led2 = document.getElementById(`led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+    if (led2) {
+      led2.classList.add("active");
+      setTimeout(() => led2.classList.remove("active"), 250);
     }
 
     // Nyalakan seluruh sisi ikon baterai 3D di Table selama 280ms saat data unit ini masuk
@@ -3736,7 +3736,7 @@ function updateModal() {
       card.innerHTML = `
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>
+            <div class="led" id="led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}" style="margin-left:0;"></div>
             <span class="text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>
           </div>
           <span class="text-[11px] text-gray-400">Cycles: ${batt.cycles || 0}</span>
