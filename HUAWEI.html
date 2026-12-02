@@ -4186,17 +4186,32 @@ function updateModal() {
     window.location.href = window.location.pathname + "?id=" + encodeURIComponent(newId);
   }
 
+  let activeServerIndex = 0;
+  let failoverTimer = null;
+
   function renderServerModalList() {
     let onlineCount = 0;
     let html = "";
-    FOUR_SERVERS.forEach(srv => {
+    FOUR_SERVERS.forEach((srv, idx) => {
       const isOnline = serverOnlineMap[srv.id];
+      const isCurrentTarget = (idx === activeServerIndex);
       if (isOnline) onlineCount++;
+
+      let statusLabel = "Standby";
+      let statusColor = "#94a3b8";
+      if (isOnline) {
+        statusLabel = "Online (Aktif)";
+        statusColor = "#00e676";
+      } else if (isCurrentTarget) {
+        statusLabel = "Menghubungkan...";
+        statusColor = "#facc15";
+      }
+
       html += `
         <div style="display:flex; justify-content:space-between; align-items:center; background:#1e222d; border:1px solid #2d3343; padding:16px 18px; border-radius:14px; font-size:19px;">
           <span><strong style="color:#38bdf8;">${srv.id}.</strong> ${srv.name}</span>
-          <span style="color:${isOnline ? '#00e676' : '#ef4444'}; font-weight:800; font-size:19px;">
-            ● ${isOnline ? 'Online' : 'Offline'}
+          <span style="color:${statusColor}; font-weight:800; font-size:19px;">
+            ● ${statusLabel}
           </span>
         </div>`;
     });
@@ -4207,67 +4222,95 @@ function updateModal() {
 
     if (badge) badge.innerText = onlineCount;
     if (summary) {
-      summary.innerText = onlineCount === 4
-        ? "Semua server terhubung."
-        : `${onlineCount} dari 4 server terhubung (Failover aktif).`;
+      summary.innerText = onlineCount > 0
+        ? `Terhubung ke ${FOUR_SERVERS[activeServerIndex].name} (Mode Hemat Failover Berurutan).`
+        : `Mencoba menghubungkan ke ${FOUR_SERVERS[activeServerIndex].name}...`;
     }
     if (box) box.innerHTML = html;
   }
 
-  function initFourServerConnection(loggerId) {
-    currentActiveLogger = loggerId;
+  function connectSingleServerSequential(loggerId, index) {
+    if (failoverTimer) {
+      clearTimeout(failoverTimer);
+      failoverTimer = null;
+    }
+
+    // Tutup koneksi sebelumnya agar hanya 1 server yang aktif
     multiMqttClients.forEach(c => { try { c.end(true); } catch (e) {} });
     multiMqttClients = [];
     serverOnlineMap = { 1: false, 2: false, 3: false, 4: false };
+    activeServerIndex = index % FOUR_SERVERS.length;
     renderServerModalList();
 
+    const srv = FOUR_SERVERS[activeServerIndex];
+    const randomClientId = `WebRezky_${loggerId.slice(-4)}_S${srv.id}_${Math.random().toString(16).substring(2, 10)}`;
+    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 0, connectTimeout: 6000 };
+    if (srv.user) { opts.username = srv.user; opts.password = srv.pass; }
+
+    const mqttClient = mqtt.connect(srv.url, opts);
+    multiMqttClients = [mqttClient];
+
+    let switched = false;
+    const switchToNextServer = () => {
+      if (switched) return;
+      switched = true;
+      serverOnlineMap[srv.id] = false;
+      renderServerModalList();
+      failoverTimer = setTimeout(() => {
+        connectSingleServerSequential(loggerId, activeServerIndex + 1);
+      }, 1500);
+    };
+
+    // Timeout jika server utama tidak merespons dalam 6 detik -> pindah ke server berikutnya
+    failoverTimer = setTimeout(() => {
+      if (!serverOnlineMap[srv.id]) {
+        switchToNextServer();
+      }
+    }, 6000);
+
+    mqttClient.on("connect", () => {
+      if (failoverTimer) { clearTimeout(failoverTimer); failoverTimer = null; }
+      serverOnlineMap[srv.id] = true;
+      renderServerModalList();
+      mqttClient.subscribe(`sysMon/${loggerId}/AutoPoll/+`);
+      mqttClient.subscribe(`sysMon/${loggerId}/info`);
+      mqttClient.subscribe(`sysMon/${loggerId}/status`);
+      mqttClient.publish(`${loggerId}/seting`, "POLL1");
+    });
+
+    mqttClient.on("close", () => {
+      if (serverOnlineMap[srv.id]) switchToNextServer();
+    });
+
+    mqttClient.on("error", () => {
+      switchToNextServer();
+    });
+
+    mqttClient.on("message", (topic, payload) => {
+      const msgStr = payload.toString();
+      if (topic.endsWith("/info")) {
+        const p = msgStr.split(",");
+        if (p.length >= 3) {
+          if (document.getElementById("info-modal-ip")) document.getElementById("info-modal-ip").innerText = p[0];
+          if (document.getElementById("info-modal-rssi")) document.getElementById("info-modal-rssi").innerText = p[1];
+          if (document.getElementById("info-modal-poll")) document.getElementById("info-modal-poll").innerText = (p[2] === "1") ? "Aktif (ON)" : "Berhenti (OFF)";
+        }
+      }
+
+      if (typeof window.handleLegacyMqttMessage === "function") {
+        window.handleLegacyMqttMessage(topic, payload);
+      }
+    });
+  }
+
+  function initFourServerConnection(loggerId) {
+    currentActiveLogger = loggerId;
     if (!loggerId) {
+      renderServerModalList();
       openServerStatusModal();
       return;
     }
-
-    FOUR_SERVERS.forEach(srv => {
-      const randomClientId = `WebRezky_${loggerId.slice(-4)}_S${srv.id}_${Math.random().toString(16).substring(2, 10)}`;
-      const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 4000, connectTimeout: 8000 };
-      if (srv.user) { opts.username = srv.user; opts.password = srv.pass; }
-
-      const client = mqtt.connect(srv.url, opts);
-
-      client.on("connect", () => {
-        serverOnlineMap[srv.id] = true;
-        renderServerModalList();
-        client.subscribe(`sysMon/${loggerId}/AutoPoll/+`);
-        client.subscribe(`sysMon/${loggerId}/info`);
-        client.subscribe(`sysMon/${loggerId}/status`);
-        client.publish(`${loggerId}/seting`, "POLL1");
-      });
-
-      client.on("close", () => { serverOnlineMap[srv.id] = false; renderServerModalList(); });
-      client.on("error", () => { serverOnlineMap[srv.id] = false; renderServerModalList(); });
-
-      client.on("message", (topic, payload) => {
-        const msgStr = payload.toString();
-        const now = Date.now();
-        const key = topic + "_" + msgStr.length;
-        if (msgDedupeCache[key] && (now - msgDedupeCache[key] < 350)) return;
-        msgDedupeCache[key] = now;
-
-        if (topic.endsWith("/info")) {
-          const p = msgStr.split(",");
-          if (p.length >= 3) {
-            if (document.getElementById("info-modal-ip")) document.getElementById("info-modal-ip").innerText = p[0];
-            if (document.getElementById("info-modal-rssi")) document.getElementById("info-modal-rssi").innerText = p[1];
-            if (document.getElementById("info-modal-poll")) document.getElementById("info-modal-poll").innerText = (p[2] === "1") ? "Aktif (ON)" : "Berhenti (OFF)";
-          }
-        }
-
-        if (typeof window.handleLegacyMqttMessage === "function") {
-          window.handleLegacyMqttMessage(topic, payload);
-        }
-      });
-
-      multiMqttClients.push(client);
-    });
+    connectSingleServerSequential(loggerId, 0);
   }
 
     const BG_DB_NAME = "RezkyBMS_CustomBG_DB";
