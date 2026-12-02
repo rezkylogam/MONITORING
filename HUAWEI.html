@@ -1074,27 +1074,53 @@
   .card2-cell-label { font-size: 8.5px; color: #9ca3af; margin-top: 3px; font-weight: 600; }
   .card2-cell-volt { font-size: 7.5px; color: #10b981; margin-top: 1px; letter-spacing: -0.5px; }
 
-  /* === PENYESUAIAN KHUSUS LAPTOP / PC (DIPERLEBAR & DIPERPANJANG PROPORSIONAL) === */
+  /* === PENYESUAIAN KHUSUS LAPTOP / PC (DIPERLEBAR, TINGGI & TEKS DIPERBESAR) === */
   @media (min-width: 1024px) {
     #btnViewTable, #btnViewCard, #btnViewCard2 { font-size: 1.15rem !important; padding: 0.55rem 1.15rem !important; }
-    .card2-box { padding: 1.25rem 1.35rem; }
-    .card2-dial { width: 108px; height: 108px; }
-    .card2-dial-inner { width: 68px; height: 68px; }
-    .card2-metrics-box { padding: 0.85rem 1rem; gap: 0.75rem; }
-    .card2-hbatt-body { height: 58px; border-radius: 10px; }
-    .card2-hbatt-fill { border-radius: 7px; }
-    .card2-hbatt-text { font-size: 1.65rem; }
-    .card2-hbatt-cap { width: 9px; height: 28px; }
-    .card2-temp-row { gap: 0.65rem; margin-bottom: 0.65rem; }
-    .card2-temp-chip {
-      padding: 0.55rem 0.75rem;
-      font-size: 0.92rem;
-      border-radius: 0.7rem;
-      gap: 0.4rem;
+    .card2-box { padding: 1.35rem 1.5rem; }
+
+    /* Header Kartu (HUAWEI B1 2025 & Cycles) */
+    .card2-header-title { font-size: 1.05rem !important; }
+    .card2-header-cycles { font-size: 0.95rem !important; }
+
+    /* Kotak Status Discharging / Charging (Tinggi & Teks Diperbesar) */
+    .card2-status-pill {
+      padding: 0.85rem 1.15rem !important;
+      border-radius: 0.9rem !important;
+      margin-bottom: 1.05rem !important;
+      gap: 0.85rem !important;
     }
-    .card2-cell-bar-wrap { height: 54px; }
-    .card2-cell-label { font-size: 10px; }
-    .card2-cell-volt { font-size: 8.5px; }
+    .card2-status-label { font-size: 1.15rem !important; }
+    .card2-status-metrics { font-size: 1.15rem !important; }
+    .card2-flow-track { height: 3px !important; }
+    .card2-flow-dot { width: 8px !important; height: 8px !important; }
+
+    /* Dial SOC & Ikon Baterai Horizontal Voltage */
+    .card2-dial { width: 118px; height: 118px; }
+    .card2-dial-inner { width: 76px; height: 76px; }
+    .card2-dial-text { font-size: 1.65rem !important; }
+    .card2-dial-pct { font-size: 0.85rem !important; }
+
+    .card2-metrics-box { padding: 0.95rem 1.15rem; gap: 0.85rem; }
+    .card2-hbatt-body { height: 64px; border-radius: 10px; }
+    .card2-hbatt-fill { border-radius: 7px; }
+    .card2-hbatt-text { font-size: 1.85rem; }
+    .card2-hbatt-cap { width: 10px; height: 30px; }
+
+    /* 3 Kolom Temp */
+    .card2-temp-row { gap: 0.75rem; margin-bottom: 0.85rem; }
+    .card2-temp-chip {
+      padding: 0.65rem 0.85rem;
+      font-size: 1.05rem;
+      border-radius: 0.75rem;
+      gap: 0.45rem;
+    }
+
+    /* Cell Voltages & 15 Bar Sel */
+    .card2-cells-header { font-size: 1.05rem !important; }
+    .card2-cell-bar-wrap { height: 60px; }
+    .card2-cell-label { font-size: 11px; margin-top: 4px; }
+    .card2-cell-volt { font-size: 9.5px; }
   }
 </style>
 
@@ -3846,28 +3872,28 @@ function updateModal() {
       card.className = 'card2-box shadow-lg';
       card.onclick = () => { if (typeof openModal === 'function') openModal(batt.loggerId, batt.addr, batt.typeBattery); };
       card.innerHTML = `
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center justify-between mb-2 lg:mb-3">
           <div class="flex items-center gap-2">
             <div class="led" id="led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}" style="margin-left:0;"></div>
-            <span class="text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>
+            <span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>
           </div>
-          <span class="text-[11px] text-gray-400">Cycles: ${batt.cycles || 0}</span>
+          <span class="card2-header-cycles text-[11px] text-gray-400">Cycles: ${batt.cycles || 0}</span>
         </div>
 
         <div class="card2-status-pill ${statusClass}">
-          <div class="flex items-center gap-1.5 font-bold text-xs shrink-0" style="color:${statusColor};">
+          <div class="card2-status-label flex items-center gap-1.5 font-bold text-xs shrink-0" style="color:${statusColor};">
             <i class="fas fa-bolt"></i><span>${statusText}</span>
           </div>
           <div class="card2-flow-track"><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span></div>
-          <div class="flex items-center gap-2 text-xs font-bold text-white shrink-0">
+          <div class="card2-status-metrics flex items-center gap-2 text-xs font-bold text-white shrink-0">
             <span>${currVal.toFixed(1)} A</span><span class="text-gray-600">|</span><span>${powerVal} W</span>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 mb-2.5">
+        <div class="flex items-center gap-2.5 lg:gap-4 mb-2.5 lg:mb-3.5">
           <div class="card2-dial">
             <div class="card2-dial-ring" style="background:conic-gradient(${ringColor} ${socVal}%, #272a30 ${socVal}%);"></div>
-            <div class="card2-dial-inner"><span class="text-base lg:text-lg font-extrabold" style="color:${ringColor};">${Math.round(socVal)}<span class="text-[10px]">%</span></span></div>
+            <div class="card2-dial-inner"><span class="card2-dial-text text-base font-extrabold" style="color:${ringColor};">${Math.round(socVal)}<span class="card2-dial-pct text-[10px]">%</span></span></div>
           </div>
 
           <div class="card2-metrics-box">
@@ -3878,7 +3904,7 @@ function updateModal() {
               </div>
               <div class="card2-hbatt-cap"></div>
             </div>
-            <i class="fas fa-chevron-right text-gray-500 text-xs shrink-0"></i>
+            <i class="fas fa-chevron-right text-gray-500 text-xs lg:text-base shrink-0"></i>
           </div>
         </div>
 
@@ -3889,7 +3915,7 @@ function updateModal() {
         </div>
 
         <div>
-          <div class="flex items-center justify-between"><span class="text-xs font-bold text-white">Cell Voltages</span><span class="text-xs font-semibold text-gray-300">Δ ${batt.cell_vdif || 0} mV</span></div>
+          <div class="card2-cells-header flex items-center justify-between"><span class="text-xs font-bold text-white">Cell Voltages</span><span class="text-xs font-semibold text-gray-300">Δ ${batt.cell_vdif || 0} mV</span></div>
           <div class="card2-cells-grid">${cellsHtml}</div>
         </div>`;
       container.appendChild(card);
