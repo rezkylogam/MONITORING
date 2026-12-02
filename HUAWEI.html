@@ -3827,11 +3827,87 @@ function updateModal() {
   function renderBatteryCard2() {
     const container = document.getElementById('batteryCard2Grid');
     if (!container || typeof batteries === 'undefined') return;
-    container.innerHTML = '';
 
     const sortedList = Object.values(batteries).sort((a, b) => Number(a.addr) - Number(b.addr));
 
+    // Hapus kartu lama hanya jika unit baterai terputus
+    const validIds = new Set(sortedList.map(b => `c2-card-${b.loggerId}-${b.typeBattery}-${b.addr}`));
+    Array.from(container.children).forEach(child => {
+      if (!validIds.has(child.id)) child.remove();
+    });
+
     sortedList.forEach(batt => {
+      const uid = `${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
+      const cardElId = `c2-card-${uid}`;
+      let card = document.getElementById(cardElId);
+
+      // 1. Buat kerangka kartu HANYA SEKALI saat pertama muncul
+      if (!card) {
+        let cellsHtml = '';
+        for (let i = 0; i < 15; i++) {
+          cellsHtml += `
+            <div class="card2-cell-col">
+              <div class="card2-cell-bar-wrap"><div id="c2-cbar-${uid}-${i}" class="card2-cell-bar-fill" style="height:0%;"></div></div>
+              <div class="card2-cell-label">C${i + 1}</div>
+              <div id="c2-cvolt-${uid}-${i}" class="card2-cell-volt">-.---</div>
+            </div>`;
+        }
+
+        card = document.createElement('div');
+        card.id = cardElId;
+        card.className = 'card2-box shadow-lg';
+        card.onclick = () => { if (typeof openModal === 'function') openModal(batt.loggerId, batt.addr, batt.typeBattery); };
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2 lg:mb-3">
+            <div class="flex items-center gap-2">
+              <div class="led" id="led-card2-${uid}" style="margin-left:0;"></div>
+              <span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>
+            </div>
+            <span id="c2-cycles-${uid}" class="card2-header-cycles text-[11px] text-gray-400">Cycles: 0</span>
+          </div>
+
+          <div id="c2-pill-${uid}" class="card2-status-pill">
+            <div id="c2-status-box-${uid}" class="card2-status-label flex items-center gap-1.5 font-bold text-xs shrink-0">
+              <i class="fas fa-bolt"></i><span id="c2-status-txt-${uid}">Standby</span>
+            </div>
+            <div class="card2-flow-track"><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span></div>
+            <div class="card2-status-metrics flex items-center gap-2 text-xs font-bold text-white shrink-0">
+              <span id="c2-curr-${uid}">0.0 A</span><span class="text-gray-600">|</span><span id="c2-pow-${uid}">0 W</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 lg:gap-4 mb-2.5 lg:mb-3.5">
+            <div class="card2-dial">
+              <div id="c2-ring-${uid}" class="card2-dial-ring"></div>
+              <div class="card2-dial-inner"><span id="c2-soc-box-${uid}" class="card2-dial-text text-base font-extrabold"><span id="c2-soc-${uid}">0</span><span class="card2-dial-pct text-[10px]">%</span></span></div>
+            </div>
+
+            <div class="card2-metrics-box">
+              <div id="c2-hbatt-wrap-${uid}" class="card2-hbatt-wrap" title="Voltage">
+                <div class="card2-hbatt-body">
+                  <div id="c2-hfill-${uid}" class="card2-hbatt-fill" style="width:0%;"></div>
+                  <div id="c2-volt-${uid}" class="card2-hbatt-text">0.0 V</div>
+                </div>
+                <div class="card2-hbatt-cap"></div>
+              </div>
+              <i class="fas fa-chevron-right text-gray-500 text-xs lg:text-base shrink-0"></i>
+            </div>
+          </div>
+
+          <div class="card2-temp-row">
+            <div class="card2-temp-chip"><span class="text-gray-400">Temp 1:</span><span id="c2-t1-${uid}" class="font-bold text-white">--°C</span></div>
+            <div class="card2-temp-chip"><span class="text-gray-400">Temp 2:</span><span id="c2-t2-${uid}" class="font-bold text-white">--°C</span></div>
+            <div class="card2-temp-chip"><span class="text-gray-400">Temp 3:</span><span id="c2-t3-${uid}" class="font-bold text-white">--°C</span></div>
+          </div>
+
+          <div>
+            <div class="card2-cells-header flex items-center justify-between"><span class="text-xs font-bold text-white">Cell Voltages</span><span id="c2-diff-${uid}" class="text-xs font-semibold text-gray-300">Δ 0 mV</span></div>
+            <div class="card2-cells-grid">${cellsHtml}</div>
+          </div>`;
+        container.appendChild(card);
+      }
+
+      // 2. Update HANYA teks & bar (In-Place Update)
       const socVal = Math.min(100, Math.max(0, parseFloat(batt.soc) || 0));
       const currVal = parseFloat(batt.current) || 0;
       const voltVal = parseFloat(batt.voltage) || 0;
@@ -3840,110 +3916,66 @@ function updateModal() {
       const isDischarging = currVal < -0.1;
 
       const statusText = isCharging ? 'Charging' : (isDischarging ? 'Discharging' : 'Standby');
-      const statusClass = isCharging ? '' : (isDischarging ? 'is-discharging' : 'is-standby');
       const statusColor = isCharging ? '#10b981' : (isDischarging ? '#f97316' : '#9ca3af');
       const ringColor = isCharging ? '#10b981' : (isDischarging ? '#f97316' : '#38bdf8');
 
-      // Gradasi warna isi baterai horizontal mengikuti status Charging / Discharging / Standby
-      const battFillStyle = isCharging
-        ? 'background: linear-gradient(180deg, #6ee7b7 0%, #10b981 48%, #047857 100%); box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);'
-        : isDischarging
-        ? 'background: linear-gradient(180deg, #fdba74 0%, #f97316 48%, #9a3412 100%); box-shadow: 0 0 12px rgba(249, 115, 22, 0.65);'
-        : 'background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 48%, #0369a1 100%); box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);';
+      document.getElementById(`c2-cycles-${uid}`).textContent = `Cycles: ${batt.cycles || 0}`;
+
+      const pillEl = document.getElementById(`c2-pill-${uid}`);
+      pillEl.className = `card2-status-pill ${isCharging ? '' : (isDischarging ? 'is-discharging' : 'is-standby')}`;
+      document.getElementById(`c2-status-box-${uid}`).style.color = statusColor;
+      document.getElementById(`c2-status-txt-${uid}`).textContent = statusText;
+      document.getElementById(`c2-curr-${uid}`).textContent = `${currVal.toFixed(1)} A`;
+      document.getElementById(`c2-pow-${uid}`).textContent = `${powerVal} W`;
+
+      document.getElementById(`c2-ring-${uid}`).style.background = `conic-gradient(${ringColor} ${socVal}%, #272a30 ${socVal}%)`;
+      document.getElementById(`c2-soc-box-${uid}`).style.color = ringColor;
+      document.getElementById(`c2-soc-${uid}`).textContent = Math.round(socVal);
+
+      const hfillEl = document.getElementById(`c2-hfill-${uid}`);
+      hfillEl.style.width = `${socVal}%`;
+      if (isCharging) {
+        hfillEl.style.background = 'linear-gradient(180deg, #6ee7b7 0%, #10b981 48%, #047857 100%)';
+        hfillEl.style.boxShadow = '0 0 12px rgba(16, 185, 129, 0.65)';
+      } else if (isDischarging) {
+        hfillEl.style.background = 'linear-gradient(180deg, #fdba74 0%, #f97316 48%, #9a3412 100%)';
+        hfillEl.style.boxShadow = '0 0 12px rgba(249, 115, 22, 0.65)';
+      } else {
+        hfillEl.style.background = 'linear-gradient(180deg, #7dd3fc 0%, #0284c7 48%, #0369a1 100%)';
+        hfillEl.style.boxShadow = '0 0 12px rgba(56, 189, 248, 0.65)';
+      }
+
+      document.getElementById(`c2-volt-${uid}`).textContent = `${voltVal.toFixed(1)} V`;
+      document.getElementById(`c2-hbatt-wrap-${uid}`).title = `Voltage: ${voltVal.toFixed(1)} V`;
 
       const t1 = (batt.cell_temps && batt.cell_temps[0] !== undefined) ? batt.cell_temps[0] : (batt.min_temp ?? '--');
       const t2 = (batt.cell_temps && batt.cell_temps[1] !== undefined) ? batt.cell_temps[1] : (batt.max_temp ?? '--');
       const t3 = (batt.cell_temps && batt.cell_temps[2] !== undefined) ? batt.cell_temps[2] : (batt.min_temp ?? '--');
+      document.getElementById(`c2-t1-${uid}`).textContent = `${t1}°C`;
+      document.getElementById(`c2-t2-${uid}`).textContent = `${t2}°C`;
+      document.getElementById(`c2-t3-${uid}`).textContent = `${t3}°C`;
 
-      let cellsHtml = '';
+      document.getElementById(`c2-diff-${uid}`).textContent = `Δ ${batt.cell_vdif || 0} mV`;
+
       const cellList = Array.isArray(batt.cells) ? batt.cells : [];
       for (let i = 0; i < 15; i++) {
         const cv = cellList[i] !== undefined ? parseFloat(cellList[i]) : 0;
         const pct = cv > 0 ? Math.min(100, Math.max(12, ((cv - 2.80) / (3.65 - 2.80)) * 100)) : 0;
-        cellsHtml += `
-          <div class="card2-cell-col">
-            <div class="card2-cell-bar-wrap"><div class="card2-cell-bar-fill" style="height:${pct.toFixed(0)}%;"></div></div>
-            <div class="card2-cell-label">C${i + 1}</div>
-            <div class="card2-cell-volt">${cv > 0 ? cv.toFixed(3) : '-.---'}</div>
-          </div>`;
+        const barEl = document.getElementById(`c2-cbar-${uid}-${i}`);
+        const voltEl = document.getElementById(`c2-cvolt-${uid}-${i}`);
+        if (barEl) barEl.style.height = `${pct.toFixed(0)}%`;
+        if (voltEl) voltEl.textContent = cv > 0 ? cv.toFixed(3) : '-.---';
       }
-
-      const card = document.createElement('div');
-      card.className = 'card2-box shadow-lg';
-      card.onclick = () => { if (typeof openModal === 'function') openModal(batt.loggerId, batt.addr, batt.typeBattery); };
-      card.innerHTML = `
-        <div class="flex items-center justify-between mb-2 lg:mb-3">
-          <div class="flex items-center gap-2">
-            <div class="led" id="led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}" style="margin-left:0;"></div>
-            <span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>
-          </div>
-          <span class="card2-header-cycles text-[11px] text-gray-400">Cycles: ${batt.cycles || 0}</span>
-        </div>
-
-        <div class="card2-status-pill ${statusClass}">
-          <div class="card2-status-label flex items-center gap-1.5 font-bold text-xs shrink-0" style="color:${statusColor};">
-            <i class="fas fa-bolt"></i><span>${statusText}</span>
-          </div>
-          <div class="card2-flow-track"><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span></div>
-          <div class="card2-status-metrics flex items-center gap-2 text-xs font-bold text-white shrink-0">
-            <span>${currVal.toFixed(1)} A</span><span class="text-gray-600">|</span><span>${powerVal} W</span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2.5 lg:gap-4 mb-2.5 lg:mb-3.5">
-          <div class="card2-dial">
-            <div class="card2-dial-ring" style="background:conic-gradient(${ringColor} ${socVal}%, #272a30 ${socVal}%);"></div>
-            <div class="card2-dial-inner"><span class="card2-dial-text text-base font-extrabold" style="color:${ringColor};">${Math.round(socVal)}<span class="card2-dial-pct text-[10px]">%</span></span></div>
-          </div>
-
-          <div class="card2-metrics-box">
-            <div class="card2-hbatt-wrap" title="Voltage: ${voltVal.toFixed(1)} V">
-              <div class="card2-hbatt-body">
-                <div class="card2-hbatt-fill" style="width:${socVal}%; ${battFillStyle}"></div>
-                <div class="card2-hbatt-text">${voltVal.toFixed(1)} V</div>
-              </div>
-              <div class="card2-hbatt-cap"></div>
-            </div>
-            <i class="fas fa-chevron-right text-gray-500 text-xs lg:text-base shrink-0"></i>
-          </div>
-        </div>
-
-        <div class="card2-temp-row">
-          <div class="card2-temp-chip"><span class="text-gray-400">Temp 1:</span><span class="font-bold text-white">${t1}°C</span></div>
-          <div class="card2-temp-chip"><span class="text-gray-400">Temp 2:</span><span class="font-bold text-white">${t2}°C</span></div>
-          <div class="card2-temp-chip"><span class="text-gray-400">Temp 3:</span><span class="font-bold text-white">${t3}°C</span></div>
-        </div>
-
-        <div>
-          <div class="card2-cells-header flex items-center justify-between"><span class="text-xs font-bold text-white">Cell Voltages</span><span class="text-xs font-semibold text-gray-300">Δ ${batt.cell_vdif || 0} mV</span></div>
-          <div class="card2-cells-grid">${cellsHtml}</div>
-        </div>`;
-      container.appendChild(card);
     });
   }
   
   function renderBatteryTable() {
     const tbody = document.getElementById('batteryTableBody');
     if (!tbody || typeof batteries === 'undefined') return;
-    tbody.innerHTML = '';
 
-    const sortedList = Object.values(batteries).sort((a, b) => Number(a.addr) - Number(b.addr));
-
-    sortedList.forEach(batt => {
-      const socVal = parseFloat(batt.soc) || 0;
-      const socColor = socVal > 50 ? 'text-emerald-400' : (socVal > 20 ? 'text-amber-400' : 'text-red-400');
-      const powerVal = (parseFloat(batt.voltage) * parseFloat(batt.current)).toFixed(1);
-
-    const tr = document.createElement('tr');
-    tr.className = 'hover:bg-white/10 active:bg-white/15 cursor-pointer transition select-none';
-    tr.dataset.loggerId = batt.loggerId;
-    tr.dataset.typeBattery = batt.typeBattery;
-    tr.dataset.addr = String(batt.addr);
-
-    const tbodyEl = document.getElementById('batteryTableBody');
-    if (tbodyEl && !tbodyEl.dataset.clickReady) {
-      tbodyEl.dataset.clickReady = 'true';
-      tbodyEl.addEventListener('click', (e) => {
+    if (!tbody.dataset.clickReady) {
+      tbody.dataset.clickReady = 'true';
+      tbody.addEventListener('click', (e) => {
         const row = e.target.closest('tr');
         if (row && row.dataset.addr && typeof openModal === 'function') {
           openModal(row.dataset.loggerId, Number(row.dataset.addr), row.dataset.typeBattery);
@@ -3951,57 +3983,76 @@ function updateModal() {
       });
     }
 
-      tr.innerHTML = `
-        <td class="py-3 px-3 whitespace-nowrap">
-          <div class="flex flex-col items-start gap-1.5">
-            <!-- 1. Paling Atas: Ikon Baterai Horizontal 3D + Nilai SOC -->
-            <div class="flex flex-row-reverse items-center shrink-0">
-              <!-- Kutub Positif 3D di Kanan -->
-              <div class="w-1.5 h-3.5 rounded-r-sm bg-gradient-to-b from-gray-200 via-gray-400 to-gray-600 shadow-sm border-y border-r border-gray-300/60"></div>
-              
-              <!-- Bodi Baterai 3D -->
-              <div id="tbl-batt-icon-${batt.addr}" class="relative w-[132px] h-7 rounded-md bg-gradient-to-b from-gray-800 via-gray-900 to-black border border-gray-600/80 p-0.5 overflow-hidden transition-all duration-200 ${(window.battLastBlink && (Date.now() - window.battLastBlink[batt.addr] < 320)) ? 'batt-icon-pulse-green' : 'shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),0_2px_5px_rgba(0,0,0,0.5)]'}">
-                <!-- Bar Isi 3D Otomatis Sesuai Persen SOC (Sama dengan Mode Card) -->
-                <div class="h-full rounded-[4px] transition-all duration-500" style="width: ${Math.max(0, Math.min(100, socVal))}%; ${
-                  socVal > 70
-                    ? 'background: linear-gradient(180deg, #6ee7b7 0%, #10b981 50%, #065f46 100%); box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);'
-                    : socVal > 30
-                    ? 'background: linear-gradient(180deg, #fde047 0%, #eab308 50%, #a16207 100%); box-shadow: 0 0 8px rgba(234, 179, 8, 0.7);'
-                    : 'background: linear-gradient(180deg, #fca5a5 0%, #ef4444 50%, #991b1b 100%); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);'
-                }"></div>
+    const sortedList = Object.values(batteries).sort((a, b) => Number(a.addr) - Number(b.addr));
+    const validRowIds = new Set(sortedList.map(b => `tbl-row-${b.loggerId}-${b.typeBattery}-${b.addr}`));
+    Array.from(tbody.children).forEach(child => {
+      if (!validRowIds.has(child.id)) child.remove();
+    });
 
-                <!-- Efek Kilau Kaca 3D Bagian Atas -->
-                <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></div>
+    sortedList.forEach(batt => {
+      const uid = `${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
+      const rowElId = `tbl-row-${uid}`;
+      let tr = document.getElementById(rowElId);
 
-                <!-- Angka Nilai SOC di Tengah Baterai -->
-                <div class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] tracking-wide">
-                  ${parseFloat(batt.soc || 0).toFixed(1)}
-                </div>
-              </div>
-            </div>
+      if (!tr) {
+        tr = document.createElement('tr');
+        tr.id = rowElId;
+        tr.className = 'hover:bg-white/10 active:bg-white/15 cursor-pointer transition select-none';
+        tr.dataset.loggerId = batt.loggerId;
+        tr.dataset.typeBattery = batt.typeBattery;
+        tr.dataset.addr = String(batt.addr);
 
-            <!-- 2. Tengah: Nama Unit (HUAWEI #214) di Bawah Ikon Baterai -->
-            <div class="font-bold text-white text-xs sm:text-sm leading-tight">${batt.typeBattery} B1 2025 <span class="text-[11px] font-normal text-gray-300">#${batt.addr}</span></div>
+        tr.innerHTML = [
+          `<td class="py-3 px-3 whitespace-nowrap"><div class="flex flex-col items-start gap-1.5">`,
+          `<div class="flex flex-row-reverse items-center shrink-0">`,
+          `<div class="w-1.5 h-3.5 rounded-r-sm bg-gradient-to-b from-gray-200 via-gray-400 to-gray-600 shadow-sm border-y border-r border-gray-300/60"></div>`,
+          `<div id="tbl-batt-icon-${batt.addr}" class="relative w-[132px] h-7 rounded-md bg-gradient-to-b from-gray-800 via-gray-900 to-black border border-gray-600/80 p-0.5 overflow-hidden transition-all duration-200 shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),0_2px_5px_rgba(0,0,0,0.5)]">`,
+          `<div id="tbl-soc-bar-${uid}" class="h-full rounded-[4px] transition-all duration-500" style="width:0%;"></div>`,
+          `<div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></div>`,
+          `<div id="tbl-soc-txt-${uid}" class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] tracking-wide">0.0</div>`,
+          `</div></div>`,
+          `<div class="font-bold text-white text-xs sm:text-sm leading-tight">${batt.typeBattery} B1 2025 <span class="text-[11px] font-normal text-gray-300">#${batt.addr}</span></div>`,
+          `<div id="tbl-meta-${uid}" class="text-[11px] text-gray-400 leading-tight">Diff: 0 mV · Cycles: --</div>`,
+          `</div></td>`,
+          `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-volt-${uid}" class="digital-3d-val neon-cyan-3d">0.00<span class="digital-3d-unit">V</span></span></td>`,
+          `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-curr-${uid}" class="digital-3d-val neon-green-3d">0.00<span class="digital-3d-unit">A</span></span></td>`,
+          `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-pow-${uid}" class="digital-3d-val neon-amber-3d">0.0<span class="digital-3d-unit">W</span></span></td>`,
+          `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-temp-${uid}" class="digital-3d-val neon-orange-3d">--</span></td>`
+        ].join('');
+        tbody.appendChild(tr);
+      }
 
-            <!-- 3. Paling Bawah: Info Diff & Cycles di Bawah Nama Unit -->
-            <div class="text-[11px] text-gray-400 leading-tight">Diff: ${batt.cell_vdif} mV · Cycles: ${batt.cycles || '--'}</div>
-          </div>
-        </td>
-        <td class="py-3 px-3 whitespace-nowrap"><span class="digital-3d-val neon-cyan-3d">${batt.voltage}<span class="digital-3d-unit">V</span></span></td>
-        <td class="py-3 px-3 whitespace-nowrap"><span class="digital-3d-val neon-green-3d">${batt.current}<span class="digital-3d-unit">A</span></span></td>
-        <td class="py-3 px-3 whitespace-nowrap"><span class="digital-3d-val neon-amber-3d">${powerVal}<span class="digital-3d-unit">W</span></span></td>
-        <td class="py-3 px-3 whitespace-nowrap"><span class="digital-3d-val neon-orange-3d">${(batt.temp || '--').replace(/°C/g, '<span class="digital-3d-unit">°C</span>')}</span></td>
-      `;
-      tbody.appendChild(tr);
+      const socVal = parseFloat(batt.soc) || 0;
+      const powerVal = (parseFloat(batt.voltage) * parseFloat(batt.current)).toFixed(1);
+      const barEl = document.getElementById(`tbl-soc-bar-${uid}`);
+      barEl.style.width = `${Math.max(0, Math.min(100, socVal))}%`;
+
+      if (socVal > 70) {
+        barEl.style.background = 'linear-gradient(180deg, #6ee7b7 0%, #10b981 50%, #065f46 100%)';
+        barEl.style.boxShadow = '0 0 8px rgba(16, 185, 129, 0.7)';
+      } else if (socVal > 30) {
+        barEl.style.background = 'linear-gradient(180deg, #fde047 0%, #eab308 50%, #a16207 100%)';
+        barEl.style.boxShadow = '0 0 8px rgba(234, 179, 8, 0.7)';
+      } else {
+        barEl.style.background = 'linear-gradient(180deg, #fca5a5 0%, #ef4444 50%, #991b1b 100%)';
+        barEl.style.boxShadow = '0 0 8px rgba(239, 68, 68, 0.7)';
+      }
+
+      document.getElementById(`tbl-soc-txt-${uid}`).textContent = socVal.toFixed(1);
+      document.getElementById(`tbl-meta-${uid}`).textContent = `Diff: ${batt.cell_vdif} mV · Cycles: ${batt.cycles || '--'}`;
+      document.getElementById(`tbl-volt-${uid}`).innerHTML = `${batt.voltage}<span class="digital-3d-unit">V</span>`;
+      document.getElementById(`tbl-curr-${uid}`).innerHTML = `${batt.current}<span class="digital-3d-unit">A</span>`;
+      document.getElementById(`tbl-pow-${uid}`).innerHTML = `${powerVal}<span class="digital-3d-unit">W</span>`;
+      document.getElementById(`tbl-temp-${uid}`).innerHTML = (batt.temp || '--').replace(/°C/g, '<span class="digital-3d-unit">°C</span>');
     });
   }
 
   setInterval(() => {
-    if (typeof batteries !== 'undefined' && batteries.length > 0) {
+    if (!document.hidden && typeof batteries !== 'undefined' && batteries.length > 0) {
       if (currentViewMode === 'table') renderBatteryTable();
       else if (currentViewMode === 'card2') renderBatteryCard2();
     }
-  }, 2500);
+  }, 1500);
 
   // Jalankan mode awal
   setBatteryViewMode(currentViewMode);
@@ -4585,6 +4636,25 @@ function updateModal() {
       lastTouchEnd = now;
     }, false);
   }
+</script>
+
+<script>
+  // Auto-Pause Video Latar & Render UI saat Layar Mati atau Pindah Tab
+  document.addEventListener("visibilitychange", () => {
+    const defVid = document.getElementById("default-bg-vid");
+    const custVid = document.getElementById("custom-bg-vid");
+    if (document.hidden) {
+      if (defVid) defVid.pause();
+      if (custVid) custVid.pause();
+    } else {
+      if (defVid && defVid.style.display !== "none") defVid.play().catch(() => {});
+      if (custVid && custVid.style.display !== "none") custVid.play().catch(() => {});
+      if (typeof batteries !== "undefined" && batteries.length > 0) {
+        if (currentViewMode === "table") renderBatteryTable();
+        else if (currentViewMode === "card2") renderBatteryCard2();
+      }
+    }
+  });
 </script>
 
 </body></html>
