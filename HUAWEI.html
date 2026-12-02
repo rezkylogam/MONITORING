@@ -1124,6 +1124,43 @@
   }
 </style>
 
+<style>
+  @media (max-width: 1023px) {
+    /* 1. Ringankan Card 2 (hilangkan shadow berat & animasi titik) */
+    .card2-box, .card2-dial, .card2-hbatt-body {
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .card2-flow-dot {
+      animation: none !important;
+      box-shadow: none !important;
+    }
+
+    /* 2. Ringankan Table (kurangi 5 lapis text-shadow neon menjadi 1 lapis ringan) */
+    .digital-3d-val {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9) !important;
+    }
+
+    /* 3. Ringankan Modal Diagram PLTS (hapus efek pendar cahaya/blur) */
+    #modalDiagramPlts .ikon-matahari-plts,
+    #modalDiagramPlts .bulatan-aliran,
+    #modalDiagramPlts .display-arus-mppt,
+    #modalDiagramPlts .display-daya-mppt,
+    #modalDiagramPlts .display-info-dc {
+      filter: none !important;
+      box-shadow: none !important;
+      text-shadow: 0 1px 3px #000000 !important;
+    }
+    #modalDiagramPlts .matahari-inti-3d,
+    #modalDiagramPlts .panah-sinar-1,
+    #modalDiagramPlts .panah-sinar-2,
+    #modalDiagramPlts .panah-sinar-3 {
+      animation: none !important;
+    }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col dark connected" data-theme="dark">
 <!-- WADAH LATAR BELAKANG DINAMIS PER ID LOGGER (TERISOLASI KE HARDWARE GPU) -->
@@ -2035,28 +2072,51 @@
 let uiRenderScheduled = false;
 let pendingCardUpdates = new Map();
 
+function blinkUnitIndicators(batt) {
+  // 1. LED Card 1
+  const led1 = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+  if (led1) {
+    led1.classList.add("active");
+    setTimeout(() => led1.classList.remove("active"), 250);
+  }
+  // 2. LED Card 2
+  const led2 = document.getElementById(`led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+  if (led2) {
+    led2.classList.add("active");
+    setTimeout(() => led2.classList.remove("active"), 250);
+  }
+  // 3. Ikon Baterai 3D di Table
+  const tblIcon = document.getElementById(`tbl-batt-icon-${batt.addr}`);
+  if (tblIcon) {
+    tblIcon.classList.add("batt-icon-pulse-green");
+    setTimeout(() => {
+      const el = document.getElementById(`tbl-batt-icon-${batt.addr}`);
+      if (el) el.classList.remove("batt-icon-pulse-green");
+    }, 280);
+  }
+}
+
 function scheduleSmoothUiUpdate() {
   if (uiRenderScheduled) return;
   uiRenderScheduled = true;
 
   setTimeout(() => {
     requestAnimationFrame(() => {
-      // Hanya update elemen Card 1 jika sedang di mode 'card'
-      if (currentViewMode === 'card') {
-        pendingCardUpdates.forEach((battData) => {
+      pendingCardUpdates.forEach((battData) => {
+        blinkUnitIndicators(battData);
+        if (currentViewMode === 'card') {
           update_cards(battData);
-        });
-      }
+        }
+      });
       pendingCardUpdates.clear();
       updateSummary();
 
-      // Hanya update modal 15 sel jika sedang terbuka
       if (currentAddr !== null && !modal.classList.contains("hidden")) {
         updateModal();
       }
       uiRenderScheduled = false;
     });
-  }, 800);
+  }, 500);
 }
   
   function handleJSON(topic, message){
@@ -3275,10 +3335,10 @@ function updateModal() {
     }
 
     @keyframes gerakDcSolarMobile {
-      0%   { left: 27.6%; top: 37.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-      15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      100% { left: 27.6%; top: 62.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      0%   { left: 27.6%; top: 37.5%; opacity: 0; transform: translate3d(-50%, 0, 0) scale(0.8); }
+      15%  { opacity: 1; transform: translate3d(-50%, 3.75vh, 0) scale(1); }
+      85%  { opacity: 1; transform: translate3d(-50%, 21.25vh, 0) scale(1); }
+      100% { left: 27.6%; top: 37.5%; opacity: 0; transform: translate3d(-50%, 25vh, 0) scale(0.8); }
     }
 
     @keyframes gerakDcBebanMobile {
@@ -3291,17 +3351,17 @@ function updateModal() {
     }
 
     @keyframes gerakDcBattTurunMobile {
-      0%   { left: 27.6%; top: 81.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-      20%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      80%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      100% { left: 27.6%; top: 88.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      0%   { left: 27.6%; top: 81.8%; opacity: 0; transform: translate3d(-50%, 0, 0) scale(0.8); }
+      20%  { opacity: 1; transform: translate3d(-50%, 1.28vh, 0) scale(1); }
+      80%  { opacity: 1; transform: translate3d(-50%, 5.12vh, 0) scale(1); }
+      100% { left: 27.6%; top: 81.8%; opacity: 0; transform: translate3d(-50%, 6.4vh, 0) scale(0.8); }
     }
 
     @keyframes gerakDcBattNaikMobile {
-      0%   { left: 27.6%; top: 88.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-      20%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      80%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      100% { left: 27.6%; top: 81.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      0%   { left: 27.6%; top: 88.2%; opacity: 0; transform: translate3d(-50%, 0, 0) scale(0.8); }
+      20%  { opacity: 1; transform: translate3d(-50%, -1.28vh, 0) scale(1); }
+      80%  { opacity: 1; transform: translate3d(-50%, -5.12vh, 0) scale(1); }
+      100% { left: 27.6%; top: 88.2%; opacity: 0; transform: translate3d(-50%, -6.4vh, 0) scale(0.8); }
     }
 
     #modalDiagramPlts .anim-solar-dc   { animation: gerakDcSolarMobile 4.5s linear infinite !important; }
