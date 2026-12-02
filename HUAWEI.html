@@ -4663,4 +4663,50 @@ function updateModal() {
   });
 </script>
 
+<style>
+  /* Ringankan Beban GPU & Repaint Layar Khusus HP (< 1024px) */
+  @media (max-width: 1023px) {
+    #batteryGrid svg, #summarySection svg, #settingsBtn svg {
+      filter: none !important;
+    }
+    #batteryModal {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: rgba(0, 0, 0, 0.88) !important;
+    }
+    .card2-flow-dot {
+      will-change: opacity;
+      animation: pulseDotLight 1.8s infinite ease-in-out !important;
+    }
+  }
+  @keyframes pulseDotLight {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+</style>
+
+<script>
+  (function boostOppoPerformance() {
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 1024;
+    if (!isMobile) return;
+
+    // 1. Auto-pause video latar saat modal detail 15 sel terbuka
+    const battModal = document.getElementById("batteryModal");
+    if (battModal) {
+      const obs = new MutationObserver(() => {
+        const defVid = document.getElementById("default-bg-vid");
+        const custVid = document.getElementById("custom-bg-vid");
+        if (!battModal.classList.contains("hidden")) {
+          if (defVid) defVid.pause();
+          if (custVid) custVid.pause();
+        } else if (!document.hidden) {
+          if (defVid && defVid.style.display !== "none") defVid.play().catch(() => {});
+          if (custVid && custVid.style.display !== "none") custVid.play().catch(() => {});
+        }
+      });
+      obs.observe(battModal, { attributes: true, attributeFilter: ["class"] });
+    }
+  })();
+</script>
+
 </body></html>
