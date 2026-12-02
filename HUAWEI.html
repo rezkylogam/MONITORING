@@ -2102,21 +2102,46 @@ function scheduleSmoothUiUpdate() {
 
   setTimeout(() => {
     requestAnimationFrame(() => {
-      pendingCardUpdates.forEach((battData) => {
-        blinkUnitIndicators(battData);
-        if (currentViewMode === 'card') {
-          update_cards(battData);
-        }
-      });
-      pendingCardUpdates.clear();
-      updateSummary();
+      const modalDiag = document.getElementById('modalDiagramPlts');
+      const isPltsOpen = modalDiag && !modalDiag.classList.contains('hidden');
+      const isDetail15Open = currentAddr !== null && modal && !modal.classList.contains('hidden');
 
-      if (currentAddr !== null && !modal.classList.contains("hidden")) {
+      if (isPltsOpen) {
+        // 1. PLTS terbuka: HENTIKAN update Ringkasan, Card 1, Card 2, Table, & Detail 15 Sel
+        pendingCardUpdates.clear();
+        if (typeof perbaruiAnimasiDiagram === 'function') {
+          perbaruiAnimasiDiagram();
+        }
+      } else if (isDetail15Open) {
+        // 2. Detail 15 Sel terbuka: HENTIKAN update Ringkasan, Card 1, Card 2, Table, & PLTS
+        pendingCardUpdates.clear();
         updateModal();
+      } else {
+        // 3. Halaman Utama: Update Ringkasan + HANYA tab yang aktif
+        updateSummary();
+
+        if (currentViewMode === 'card') {
+          pendingCardUpdates.forEach((battData) => {
+            blinkUnitIndicators(battData);
+            update_cards(battData);
+          });
+        } else if (currentViewMode === 'card2') {
+          pendingCardUpdates.forEach((battData) => {
+            blinkUnitIndicators(battData);
+          });
+          if (typeof renderBatteryCard2 === 'function') renderBatteryCard2();
+        } else if (currentViewMode === 'table') {
+          pendingCardUpdates.forEach((battData) => {
+            blinkUnitIndicators(battData);
+          });
+          if (typeof renderBatteryTable === 'function') renderBatteryTable();
+        }
+        pendingCardUpdates.clear();
       }
+
       uiRenderScheduled = false;
     });
-  }, 500);
+  }, 600);
 }
   
   function handleJSON(topic, message){
@@ -3775,11 +3800,11 @@ function updateModal() {
   }
 
   setInterval(() => {
-    const modal = document.getElementById('modalDiagramPlts');
-    if (modal && !modal.classList.contains('hidden')) {
+    const modalDiag = document.getElementById('modalDiagramPlts');
+    if (modalDiag && !modalDiag.classList.contains('hidden')) {
       perbaruiAnimasiDiagram();
     }
-  }, 500);
+  }, 1000);
 
   function updateProduksiChargeKwh() {
     const now = new Date();
@@ -4037,8 +4062,10 @@ function updateModal() {
         const pct = cv > 0 ? Math.min(100, Math.max(12, ((cv - 2.80) / (3.65 - 2.80)) * 100)) : 0;
         const barEl = document.getElementById(`c2-cbar-${uid}-${i}`);
         const voltEl = document.getElementById(`c2-cvolt-${uid}-${i}`);
-        if (barEl) barEl.style.height = `${pct.toFixed(0)}%`;
-        if (voltEl) voltEl.textContent = cv > 0 ? cv.toFixed(3) : '-.---';
+        const newHeight = `${pct.toFixed(0)}%`;
+        const newVoltText = cv > 0 ? cv.toFixed(3) : '-.---';
+        if (barEl && barEl.style.height !== newHeight) barEl.style.height = newHeight;
+        if (voltEl && voltEl.textContent !== newVoltText) voltEl.textContent = newVoltText;
       }
     });
   }
@@ -4121,12 +4148,12 @@ function updateModal() {
     });
   }
 
-  setInterval(() => {
-    if (!document.hidden && typeof batteries !== 'undefined' && batteries.length > 0) {
-      if (currentViewMode === 'table') renderBatteryTable();
-      else if (currentViewMode === 'card2') renderBatteryCard2();
-    }
-  }, 1500);
+  const origSetBatteryViewMode = setBatteryViewMode;
+  setBatteryViewMode = function(mode) {
+    origSetBatteryViewMode(mode);
+    if (mode === 'table' && typeof renderBatteryTable === 'function') renderBatteryTable();
+    if (mode === 'card2' && typeof renderBatteryCard2 === 'function') renderBatteryCard2();
+  };
 
   // Jalankan mode awal
   setBatteryViewMode(currentViewMode);
