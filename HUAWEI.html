@@ -1818,6 +1818,7 @@
     
     // Setelah mengurutkan array, re-render semua card
     reRenderAllCards();
+    if (typeof reorderCard2AndTable === 'function') reorderCard2AndTable();
   }
   
   // Fungsi untuk merender ulang semua card berdasarkan urutan terbaru
@@ -3924,6 +3925,25 @@ function updateModal() {
     }
   }
 
+    function reorderCard2AndTable() {
+    const c2Grid = document.getElementById('batteryCard2Grid');
+    const tbody = document.getElementById('batteryTableBody');
+    const sorted = [...batteries].sort((a, b) => Number(a.addr) - Number(b.addr));
+
+    if (c2Grid) {
+      sorted.forEach(b => {
+        const el = document.getElementById(`c2-card-${b.loggerId}-${b.typeBattery}-${b.addr}`);
+        if (el) c2Grid.appendChild(el);
+      });
+    }
+    if (tbody) {
+      sorted.forEach(b => {
+        const el = document.getElementById(`tbl-row-${b.loggerId}-${b.typeBattery}-${b.addr}`);
+        if (el) tbody.appendChild(el);
+      });
+    }
+  }
+
   function renderBatteryCard2() {
     const container = document.getElementById('batteryCard2Grid');
     if (!container || typeof batteries === 'undefined') return;
@@ -3935,7 +3955,7 @@ function updateModal() {
     Array.from(container.children).forEach(child => {
       if (!validIds.has(child.id)) child.remove();
     });
-
+    let hasNewCard = false;
     sortedList.forEach(batt => {
       const uid = `${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
       const cardElId = `c2-card-${uid}`;
@@ -4005,6 +4025,7 @@ function updateModal() {
             <div class="card2-cells-grid">${cellsHtml}</div>
           </div>`;
         container.appendChild(card);
+        hasNewCard = true;
       }
 
       // 2. Update HANYA teks & bar (In-Place Update)
@@ -4069,6 +4090,7 @@ function updateModal() {
         if (voltEl && voltEl.textContent !== newVoltText) voltEl.textContent = newVoltText;
       }
     });
+    if (hasNewCard) reorderCard2AndTable();
   }
   
   function renderBatteryTable() {
@@ -4147,6 +4169,7 @@ function updateModal() {
       document.getElementById(`tbl-pow-${uid}`).innerHTML = `${powerVal}<span class="digital-3d-unit">W</span>`;
       document.getElementById(`tbl-temp-${uid}`).innerHTML = (batt.temp || '--').replace(/°C/g, '<span class="digital-3d-unit">°C</span>');
     });
+    if (hasNewRow) reorderCard2AndTable();
   }
 
   const origSetBatteryViewMode = setBatteryViewMode;
