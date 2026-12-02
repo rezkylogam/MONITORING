@@ -2041,15 +2041,22 @@ function scheduleSmoothUiUpdate() {
 
   setTimeout(() => {
     requestAnimationFrame(() => {
-      pendingCardUpdates.forEach((battData) => {
-        update_cards(battData);
-      });
+      // Hanya update elemen Card 1 jika sedang di mode 'card'
+      if (currentViewMode === 'card') {
+        pendingCardUpdates.forEach((battData) => {
+          update_cards(battData);
+        });
+      }
       pendingCardUpdates.clear();
       updateSummary();
-      updateModal();
+
+      // Hanya update modal 15 sel jika sedang terbuka
+      if (currentAddr !== null && !modal.classList.contains("hidden")) {
+        updateModal();
+      }
       uiRenderScheduled = false;
     });
-  }, 400);
+  }, 800);
 }
   
   function handleJSON(topic, message){
@@ -3357,7 +3364,7 @@ function updateModal() {
           </filter>
         </defs>
         
-        <g stroke="#38bdf8" stroke-width="0.65" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonBlueGlow)">
+        <g stroke="#38bdf8" stroke-width="0.75" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <!-- 1. Garis ke Kolom Input PV (Kanan Atas) -->
           <polyline points="45.0,36.2 65.25,36.2 65.25,34.2" />
           
@@ -3548,37 +3555,38 @@ function updateModal() {
   }
 
   function perbaruiTampilanArusMppt() {
-    const mppt = hitungDataMpptAkurat();
-    const isMobileMode = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
-    const elKolom1Pv = document.getElementById('nilaiArusMppt');
-    const elKolom2Out = document.getElementById('nilaiDayaMppt');
+  const modalDiag = document.getElementById('modalDiagramPlts');
+  if (!modalDiag || modalDiag.classList.contains('hidden')) return; // Lewati render DOM jika modal tertutup
 
-    // Kolom 1: Input Panel Surya (PV)
-    if (elKolom1Pv) {
-      if (isMobileMode) {
-        elKolom1Pv.innerHTML = `
-          <span style="color:#ffffff;">${mppt.avgVoltPv.toFixed(2)} V</span>
-          <span style="color:#ffffff;">${mppt.totalArusPv.toFixed(2)} A</span>
-          <span style="color:#fde047; border-top:1px solid rgba(250,204,21,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaPv.toFixed(2)} W</span>
-        `;
-      } else {
-        elKolom1Pv.textContent = mppt.totalArusPv.toFixed(2) + " A";
-      }
-    }
+  const mppt = hitungDataMpptAkurat();
+  const isMobileMode = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
+  const elKolom1Pv = document.getElementById('nilaiArusMppt');
+  const elKolom2Out = document.getElementById('nilaiDayaMppt');
 
-    // Kolom 2: Output MPPT ke Sistem/Baterai (50.60 V pada layar MPPT)
-    if (elKolom2Out) {
-      if (isMobileMode) {
-        elKolom2Out.innerHTML = `
-          <span style="color:#ffffff;">${mppt.avgVoltOutMppt.toFixed(2)} V</span>
-          <span style="color:#ffffff;">${mppt.totalArusOutMppt.toFixed(2)} A</span>
-          <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaOutMppt.toFixed(2)} W</span>
-        `;
-      } else {
-        elKolom2Out.textContent = mppt.totalDayaOutMppt.toFixed(2) + " W";
-      }
+  if (elKolom1Pv) {
+    if (isMobileMode) {
+      elKolom1Pv.innerHTML = `
+        <span style="color:#ffffff;">${mppt.avgVoltPv.toFixed(2)} V</span>
+        <span style="color:#ffffff;">${mppt.totalArusPv.toFixed(2)} A</span>
+        <span style="color:#fde047; border-top:1px solid rgba(250,204,21,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaPv.toFixed(2)} W</span>
+      `;
+    } else {
+      elKolom1Pv.textContent = mppt.totalArusPv.toFixed(2) + " A";
     }
   }
+
+  if (elKolom2Out) {
+    if (isMobileMode) {
+      elKolom2Out.innerHTML = `
+        <span style="color:#ffffff;">${mppt.avgVoltOutMppt.toFixed(2)} V</span>
+        <span style="color:#ffffff;">${mppt.totalArusOutMppt.toFixed(2)} A</span>
+        <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaOutMppt.toFixed(2)} W</span>
+      `;
+    } else {
+      elKolom2Out.textContent = mppt.totalDayaOutMppt.toFixed(2) + " W";
+    }
+  }
+}
 
   function perbaruiAnimasiDiagram() {
     const mppt = hitungDataMpptAkurat();
@@ -4686,26 +4694,62 @@ function updateModal() {
 </style>
 
 <script>
-  (function boostOppoPerformance() {
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 1024;
-    if (!isMobile) return;
+  (function optimizeMobileSmoothness() {
+    const defVid = document.getElementById("default-bg-vid");
+    const custVid = document.getElementById("custom-bg-vid");
 
-    // 1. Auto-pause video latar saat modal detail 15 sel terbuka
-    const battModal = document.getElementById("batteryModal");
-    if (battModal) {
-      const obs = new MutationObserver(() => {
-        const defVid = document.getElementById("default-bg-vid");
-        const custVid = document.getElementById("custom-bg-vid");
-        if (!battModal.classList.contains("hidden")) {
-          if (defVid) defVid.pause();
-          if (custVid) custVid.pause();
-        } else if (!document.hidden) {
-          if (defVid && defVid.style.display !== "none") defVid.play().catch(() => {});
-          if (custVid && custVid.style.display !== "none") custVid.play().catch(() => {});
-        }
-      });
-      obs.observe(battModal, { attributes: true, attributeFilter: ["class"] });
+    function pauseAllBgVideos() {
+      if (defVid && !defVid.paused) defVid.pause();
+      if (custVid && !custVid.paused) custVid.pause();
     }
+
+    function resumeActiveBgVideo() {
+      if (document.hidden) return;
+      // Jangan putar video jika ada salah satu pop-up/modal yang sedang terbuka
+      const anyModalOpen = [
+        "batteryModal",
+        "modalDiagramPlts",
+        "bmsSettingModal",
+        "modulInfoModal",
+        "serverStatusModal",
+        "bgCustomModal"
+      ].some(id => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        return !el.classList.contains("hidden") && el.style.display !== "none";
+      });
+
+      if (anyModalOpen) return;
+
+      if (defVid && defVid.style.display !== "none" && defVid.paused) {
+        defVid.play().catch(() => {});
+      }
+      if (custVid && custVid.style.display !== "none" && custVid.paused) {
+        custVid.play().catch(() => {});
+      }
+    }
+
+    // 1. Auto-pause video saat layar di-scroll agar jari terasa mulus tanpa patah-patah
+    let scrollTimer = null;
+    window.addEventListener("scroll", () => {
+      pauseAllBgVideos();
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(resumeActiveBgVideo, 280);
+    }, { passive: true });
+
+    // 2. Auto-pause video saat modal apapun dibuka (termasuk via style.display)
+    const modalIds = ["batteryModal", "modalDiagramPlts", "bmsSettingModal", "modulInfoModal", "serverStatusModal", "bgCustomModal"];
+    const modalObserver = new MutationObserver(() => {
+      pauseAllBgVideos();
+      resumeActiveBgVideo();
+    });
+
+    modalIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        modalObserver.observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+      }
+    });
   })();
 </script>
 
