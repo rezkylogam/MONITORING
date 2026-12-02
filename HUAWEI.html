@@ -885,6 +885,112 @@
       0 0 28px rgba(220, 38, 38, 0.7) !important;
   }
 </style>
+  
+<style>
+  /* === GAYA KHUSUS TAMPILAN CARD 2 === */
+  .card2-box {
+    background-color: #141517;
+    border: 1px solid #26282c;
+    border-radius: 1.25rem;
+    padding: 1.15rem;
+    color: #f3f4f6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+  }
+  .card2-box:hover { transform: translateY(-4px); border-color: #3f434a; }
+
+  .card2-status-pill {
+    background-color: #18231d;
+    border: 1px solid #224433;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+  .card2-status-pill.is-discharging { background-color: #271b16; border-color: #522e1e; }
+  .card2-status-pill.is-standby { background-color: #1c1e22; border-color: #333740; }
+
+  .card2-flow-track {
+    flex: 1; height: 2px;
+    background-color: rgba(16, 185, 129, 0.25);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card2-status-pill.is-discharging .card2-flow-track { background-color: rgba(249, 115, 22, 0.25); }
+  .card2-flow-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background-color: #10b981; box-shadow: 0 0 6px #10b981;
+    animation: pulseDot2 1.6s infinite ease-in-out;
+  }
+  .card2-status-pill.is-discharging .card2-flow-dot { background-color: #f97316; box-shadow: 0 0 6px #f97316; }
+  .card2-flow-dot:nth-child(2) { animation-delay: 0.3s; }
+  .card2-flow-dot:nth-child(3) { animation-delay: 0.6s; }
+  @keyframes pulseDot2 {
+    0%, 100% { opacity: 0.3; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  .card2-dial {
+    width: 96px; height: 96px; border-radius: 50%;
+    position: relative; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 30%, #2a2d32, #121316);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+  }
+  .card2-dial-ring {
+    position: absolute; inset: 4px; border-radius: 50%;
+    -webkit-mask: radial-gradient(transparent 59%, #000 61%);
+    mask: radial-gradient(transparent 59%, #000 61%);
+  }
+  .card2-dial-inner {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #23262b, #141518);
+    border: 1px solid #32363e;
+    display: flex; align-items: center; justify-content: center; z-index: 2;
+  }
+
+  .card2-metrics-box {
+    flex: 1; background-color: #191b1f; border: 1px solid #2b2e35;
+    border-radius: 0.9rem; padding: 0.8rem 0.6rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;
+  }
+  .card2-temp-chip {
+    background-color: #191b1f; border: 1px solid #2b2e35;
+    border-radius: 0.65rem; padding: 0.4rem 0.7rem; font-size: 0.76rem;
+    color: #e5e7eb; display: inline-flex; align-items: center; gap: 0.35rem;
+  }
+
+  .card2-cells-grid {
+    display: grid; grid-template-columns: repeat(15, minmax(0, 1fr));
+    gap: 3px; margin-top: 0.65rem;
+  }
+  .card2-cell-col { display: flex; flex-direction: column; align-items: center; }
+  .card2-cell-bar-wrap {
+    width: 100%; height: 50px; background-color: #1c1f24;
+    border: 1px solid #2e323b; border-radius: 4px; padding: 1.5px;
+    display: flex; align-items: flex-end; overflow: hidden;
+  }
+  .card2-cell-bar-fill {
+    width: 100%; border-radius: 2.5px;
+    background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    transition: height 0.4s ease;
+  }
+  .card2-cell-label { font-size: 8.5px; color: #9ca3af; margin-top: 3px; font-weight: 600; }
+  .card2-cell-volt { font-size: 7.5px; color: #10b981; margin-top: 1px; letter-spacing: -0.5px; }
+
+  /* Penyesuaian Ukuran Khusus Laptop / PC */
+  @media (min-width: 1024px) {
+    #btnViewTable, #btnViewCard, #btnViewCard2 { font-size: 1.15rem !important; padding: 0.55rem 1.15rem !important; }
+    .card2-dial { width: 108px; height: 108px; }
+    .card2-dial-inner { width: 68px; height: 68px; }
+    .card2-cell-label { font-size: 10px; }
+    .card2-cell-volt { font-size: 8.5px; }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col dark connected" data-theme="dark">
 <!-- WADAH LATAR BELAKANG DINAMIS PER ID LOGGER (TERISOLASI KE HARDWARE GPU) -->
@@ -1337,18 +1443,22 @@
         DAFTAR UNIT BATERAI <span class="text-sm sm:text-base font-normal text-slate-400">(Klik untuk detail 15 sel)</span>
       </h3>
 
-      <!-- Tombol Pengubah Tampilan Table / Card di Pojok Kanan -->
+      <!-- Tombol Pengubah Tampilan Table / Card 1 / Card 2 di Pojok Kanan -->
       <div class="inline-flex bg-gray-800/90 border border-gray-700 p-1 rounded-lg shadow-sm ml-auto">
         <button id="btnViewTable" onclick="setBatteryViewMode('table')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition">
           <i class="fas fa-table"></i> Table
         </button>
         <button id="btnViewCard" onclick="setBatteryViewMode('card')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-gray-700 text-white shadow transition">
-          <i class="fas fa-th-large"></i> Card
+          <i class="fas fa-th-large"></i> Card 1
+        </button>
+        <button id="btnViewCard2" onclick="setBatteryViewMode('card2')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition">
+          <i class="fas fa-battery-three-quarters"></i> Card 2
         </button>
       </div>
     </div>
 
    <div id="batteryGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-5 hidden"></div>
+   <div id="batteryCard2Grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 hidden mb-6"></div>
 
     <!-- Wadah Tampilan Table -->
     <div id="batteryTableContainer" class="hidden overflow-x-auto rounded-xl border border-gray-700/60 bg-gray-900/60 shadow-sm mb-6">
@@ -1911,23 +2021,30 @@ function scheduleSmoothUiUpdate() {
     function updateConnectionCount() {
     document.getElementById('total-batteries').textContent = batteries.length.toString();
     const tableContainer = document.getElementById('batteryTableContainer');
+    const card2Container = document.getElementById('batteryCard2Grid');
     
     if (batteries.length === 0) {
       grid.classList.add('hidden');
       if (tableContainer) tableContainer.classList.add('hidden');
+      if (card2Container) card2Container.classList.add('hidden');
       emptyState.classList.remove('hidden');
       summarySection.classList.add('hidden');
     } else {
       emptyState.classList.add('hidden');
       summarySection.classList.remove('hidden');
 
+      grid.classList.add('hidden');
+      if (tableContainer) tableContainer.classList.add('hidden');
+      if (card2Container) card2Container.classList.add('hidden');
+
       if (typeof currentViewMode !== 'undefined' && currentViewMode === 'table') {
-        grid.classList.add('hidden');
         if (tableContainer) tableContainer.classList.remove('hidden');
         if (typeof renderBatteryTable === 'function') renderBatteryTable();
+      } else if (typeof currentViewMode !== 'undefined' && currentViewMode === 'card2') {
+        if (card2Container) card2Container.classList.remove('hidden');
+        if (typeof renderBatteryCard2 === 'function') renderBatteryCard2();
       } else {
         grid.classList.remove('hidden');
-        if (tableContainer) tableContainer.classList.add('hidden');
       }
     }
   }
@@ -3540,39 +3657,120 @@ function updateModal() {
 <script>
   let currentViewMode = localStorage.getItem('bms_view_mode') || 'card';
 
-    function setBatteryViewMode(mode) {
+  function setBatteryViewMode(mode) {
     currentViewMode = mode;
     localStorage.setItem('bms_view_mode', mode);
 
     const cardContainer = document.getElementById('batteryGrid');
+    const card2Container = document.getElementById('batteryCard2Grid');
     const tableContainer = document.getElementById('batteryTableContainer');
     const btnTable = document.getElementById('btnViewTable');
     const btnCard = document.getElementById('btnViewCard');
+    const btnCard2 = document.getElementById('btnViewCard2');
+
+    [btnTable, btnCard, btnCard2].forEach(b => {
+      if (b) { b.classList.remove('bg-gray-700', 'text-white', 'shadow'); b.classList.add('text-gray-400'); }
+    });
+    if (cardContainer) cardContainer.classList.add('hidden');
+    if (card2Container) card2Container.classList.add('hidden');
+    if (tableContainer) tableContainer.classList.add('hidden');
+
+    const hasData = typeof batteries !== 'undefined' && batteries.length > 0;
 
     if (mode === 'table') {
-      if (cardContainer) cardContainer.classList.add('hidden');
-      if (tableContainer && typeof batteries !== 'undefined' && batteries.length > 0) {
-        tableContainer.classList.remove('hidden');
-      }
-
-      btnTable.classList.add('bg-gray-700', 'text-white', 'shadow');
-      btnTable.classList.remove('text-gray-400');
-
-      btnCard.classList.remove('bg-gray-700', 'text-white', 'shadow');
-      btnCard.classList.add('text-gray-400');
+      if (tableContainer && hasData) tableContainer.classList.remove('hidden');
+      if (btnTable) { btnTable.classList.add('bg-gray-700', 'text-white', 'shadow'); btnTable.classList.remove('text-gray-400'); }
       renderBatteryTable();
+    } else if (mode === 'card2') {
+      if (card2Container && hasData) card2Container.classList.remove('hidden');
+      if (btnCard2) { btnCard2.classList.add('bg-gray-700', 'text-white', 'shadow'); btnCard2.classList.remove('text-gray-400'); }
+      renderBatteryCard2();
     } else {
-      if (tableContainer) tableContainer.classList.add('hidden');
-      if (cardContainer && typeof batteries !== 'undefined' && batteries.length > 0) {
-        cardContainer.classList.remove('hidden');
+      if (cardContainer && hasData) cardContainer.classList.remove('hidden');
+      if (btnCard) { btnCard.classList.add('bg-gray-700', 'text-white', 'shadow'); btnCard.classList.remove('text-gray-400'); }
+    }
+  }
+
+  function renderBatteryCard2() {
+    const container = document.getElementById('batteryCard2Grid');
+    if (!container || typeof batteries === 'undefined') return;
+    container.innerHTML = '';
+
+    const sortedList = Object.values(batteries).sort((a, b) => Number(a.addr) - Number(b.addr));
+
+    sortedList.forEach(batt => {
+      const socVal = Math.min(100, Math.max(0, parseFloat(batt.soc) || 0));
+      const currVal = parseFloat(batt.current) || 0;
+      const voltVal = parseFloat(batt.voltage) || 0;
+      const powerVal = (voltVal * currVal).toFixed(0);
+      const isCharging = currVal > 0.1;
+      const isDischarging = currVal < -0.1;
+
+      const statusText = isCharging ? 'Charging' : (isDischarging ? 'Discharging' : 'Standby');
+      const statusClass = isCharging ? '' : (isDischarging ? 'is-discharging' : 'is-standby');
+      const statusColor = isCharging ? '#10b981' : (isDischarging ? '#f97316' : '#9ca3af');
+      const ringColor = isCharging ? '#10b981' : (isDischarging ? '#f97316' : '#38bdf8');
+
+      const t1 = (batt.cell_temps && batt.cell_temps[0] !== undefined) ? batt.cell_temps[0] : (batt.min_temp ?? '--');
+      const t2 = (batt.cell_temps && batt.cell_temps[1] !== undefined) ? batt.cell_temps[1] : (batt.max_temp ?? '--');
+      const t3 = (batt.cell_temps && batt.cell_temps[2] !== undefined) ? batt.cell_temps[2] : (batt.min_temp ?? '--');
+
+      let cellsHtml = '';
+      const cellList = Array.isArray(batt.cells) ? batt.cells : [];
+      for (let i = 0; i < 15; i++) {
+        const cv = cellList[i] !== undefined ? parseFloat(cellList[i]) : 0;
+        const pct = cv > 0 ? Math.min(100, Math.max(12, ((cv - 2.80) / (3.65 - 2.80)) * 100)) : 0;
+        cellsHtml += `
+          <div class="card2-cell-col">
+            <div class="card2-cell-bar-wrap"><div class="card2-cell-bar-fill" style="height:${pct.toFixed(0)}%;"></div></div>
+            <div class="card2-cell-label">C${i + 1}</div>
+            <div class="card2-cell-volt">${cv > 0 ? cv.toFixed(3) : '-.---'}</div>
+          </div>`;
       }
 
-      btnCard.classList.add('bg-gray-700', 'text-white', 'shadow');
-      btnCard.classList.remove('text-gray-400');
-
-      btnTable.classList.remove('bg-gray-700', 'text-white', 'shadow');
-      btnTable.classList.add('text-gray-400');
-    }
+      const card = document.createElement('div');
+      card.className = 'card2-box shadow-lg';
+      card.onclick = () => { if (typeof openModal === 'function') openModal(batt.loggerId, batt.addr, batt.typeBattery); };
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>
+            <span class="text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>
+          </div>
+          <span class="text-[11px] text-gray-400">Cycles: ${batt.cycles || 0}</span>
+        </div>
+        <div class="card2-status-pill ${statusClass}">
+          <div class="flex items-center gap-1.5 font-bold text-xs shrink-0" style="color:${statusColor};">
+            <i class="fas fa-bolt"></i><span>${statusText}</span>
+          </div>
+          <div class="card2-flow-track"><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span></div>
+          <div class="flex items-center gap-2 text-xs font-bold text-white shrink-0">
+            <span>${currVal.toFixed(1)} A</span><span class="text-gray-600">|</span><span>${powerVal} W</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="card2-dial">
+            <div class="card2-dial-ring" style="background:conic-gradient(${ringColor} ${socVal}%, #272a30 ${socVal}%);"></div>
+            <div class="card2-dial-inner"><span class="text-lg font-extrabold" style="color:${ringColor};">${Math.round(socVal)}<span class="text-[10px]">%</span></span></div>
+          </div>
+          <div class="card2-metrics-box">
+            <div class="text-center flex-1"><div class="text-sm sm:text-base font-extrabold text-white">${voltVal.toFixed(1)} V</div><div class="text-[11px] text-gray-400 mt-0.5">Voltage</div></div>
+            <div class="text-center flex-1"><div class="text-sm sm:text-base font-extrabold text-white">${currVal.toFixed(1)} A</div><div class="text-[11px] text-gray-400 mt-0.5">Current</div></div>
+            <div class="text-center flex-1"><div class="text-sm sm:text-base font-extrabold text-white">${powerVal} W</div><div class="text-[11px] text-gray-400 mt-0.5">Power</div></div>
+            <i class="fas fa-chevron-right text-gray-500 text-xs pl-1"></i>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-4">
+          <div class="card2-temp-chip"><span class="text-gray-400">Temp 1</span><span class="font-bold text-white">${t1}°C</span></div>
+          <div class="card2-temp-chip"><span class="text-gray-400">Temp 2</span><span class="font-bold text-white">${t2}°C</span></div>
+          <div class="card2-temp-chip"><span class="text-gray-400">Temp 3</span><span class="font-bold text-white">${t3}°C</span></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-white">Cell Voltages</span><span class="text-xs font-semibold text-gray-300">Δ ${batt.cell_vdif || 0} mV</span></div>
+          <div class="card2-cells-grid">${cellsHtml}</div>
+        </div>`;
+      container.appendChild(card);
+    });
   }
 
   function renderBatteryTable() {
@@ -3650,8 +3848,9 @@ function updateModal() {
   }
 
   setInterval(() => {
-    if (currentViewMode === 'table' && typeof batteries !== 'undefined' && batteries.length > 0) {
-      renderBatteryTable();
+    if (typeof batteries !== 'undefined' && batteries.length > 0) {
+      if (currentViewMode === 'table') renderBatteryTable();
+      else if (currentViewMode === 'card2') renderBatteryCard2();
     }
   }, 1500);
 
