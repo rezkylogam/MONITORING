@@ -2269,6 +2269,12 @@ if (cyclesElem) {
       }
     }
 
+    const led1 = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+    if (led1) {
+      led1.classList.add("active");
+      setTimeout(() => led1.classList.remove("active"), 250);
+    }
+
     const led2 = document.getElementById(`led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
     if (led2) {
       led2.classList.add("active");
