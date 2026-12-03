@@ -1808,17 +1808,17 @@
   // Fungsi untuk mengurutkan baterai berdasarkan typeBattery dan address
   function sortBatteries() {
     batteries.sort((a, b) => {
-      // Urutkan berdasarkan typeBattery terlebih dahulu
       if (a.typeBattery < b.typeBattery) return -1;
       if (a.typeBattery > b.typeBattery) return 1;
-      
-      // Jika typeBattery sama, urutkan berdasarkan address
       return parseInt(a.addr) - parseInt(b.addr);
     });
-    
-    // Setelah mengurutkan array, re-render semua card
-    reRenderAllCards();
-    if (typeof reorderCard2AndTable === 'function') reorderCard2AndTable();
+
+    const activeView = (typeof getActiveViewState === 'function') ? getActiveViewState() : currentViewMode;
+    if (activeView === 'card') {
+      reRenderAllCards();
+    } else if (activeView === 'card2' || activeView === 'table') {
+      if (typeof reorderCard2AndTable === 'function') reorderCard2AndTable();
+    }
   }
   
   // Fungsi untuk merender ulang semua card berdasarkan urutan terbaru
@@ -2060,40 +2060,45 @@
 let uiRenderScheduled = false;
 let pendingCardUpdates = new Map();
 
+function getActiveViewState() {
+  const modalDiag = document.getElementById('modalDiagramPlts');
+  if (modalDiag && !modalDiag.classList.contains('hidden')) return 'plts';
+  if (currentAddr !== null && modal && !modal.classList.contains('hidden')) return 'detail15';
+  return currentViewMode;
+}
+
 function blinkUnitIndicators(batt) {
-  // 1. LED Card 1
-  const led1 = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
-  if (led1) {
-    led1.classList.add("active");
-    setTimeout(() => led1.classList.remove("active"), 250);
-  }
-  // 2. LED Card 2
-  const led2 = document.getElementById(`led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
-  if (led2) {
-    led2.classList.add("active");
-    setTimeout(() => led2.classList.remove("active"), 250);
-  }
-  // 3. Ikon Baterai 3D di Table
-  const tblIcon = document.getElementById(`tbl-batt-icon-${batt.addr}`);
-  if (tblIcon) {
-    tblIcon.classList.add("batt-icon-pulse-green");
-    setTimeout(() => {
-      const el = document.getElementById(`tbl-batt-icon-${batt.addr}`);
-      if (el) el.classList.remove("batt-icon-pulse-green");
-    }, 280);
+  const activeView = getActiveViewState();
+
+  if (activeView === 'card') {
+    const led1 = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+    if (led1) {
+      led1.classList.add("active");
+      setTimeout(() => led1.classList.remove("active"), 250);
+    }
+  } else if (activeView === 'card2') {
+    const led2 = document.getElementById(`led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+    if (led2) {
+      led2.classList.add("active");
+      setTimeout(() => led2.classList.remove("active"), 250);
+    }
+  } else if (activeView === 'table') {
+    const tblIcon = document.getElementById(`tbl-batt-icon-${batt.addr}`);
+    if (tblIcon) {
+      tblIcon.classList.add("batt-icon-pulse-green");
+      setTimeout(() => {
+        const el = document.getElementById(`tbl-batt-icon-${batt.addr}`);
+        if (el) el.classList.remove("batt-icon-pulse-green");
+      }, 280);
+    }
   }
 
-  // 4. Reset Timer 30 Detik agar kartu di Card 2 & Table tidak hilang/berkedip!
   const cardId = `card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
-  if (cardTimers[cardId]) {
-    clearTimeout(cardTimers[cardId]);
-  }
+  if (cardTimers[cardId]) clearTimeout(cardTimers[cardId]);
   cardTimers[cardId] = setTimeout(() => {
     let c = document.getElementById(cardId);
-    if (c) {
-      c.remove();
-      removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
-    }
+    if (c) c.remove();
+    removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
     delete cardTimers[cardId];
   }, 30000);
 }
@@ -2104,31 +2109,21 @@ function scheduleSmoothUiUpdate() {
 
   setTimeout(() => {
     requestAnimationFrame(() => {
-      const modalDiag = document.getElementById('modalDiagramPlts');
-      const isPltsOpen = modalDiag && !modalDiag.classList.contains('hidden');
-      const isDetail15Open = currentAddr !== null && modal && !modal.classList.contains('hidden');
+      const activeView = getActiveViewState();
 
-      if (isPltsOpen) {
+      if (activeView === 'plts') {
         pendingCardUpdates.clear();
-        if (typeof perbaruiAnimasiDiagram === 'function') {
-          perbaruiAnimasiDiagram();
-        }
-      } else if (isDetail15Open) {
+        if (typeof perbaruiAnimasiDiagram === 'function') perbaruiAnimasiDiagram();
+      } else if (activeView === 'detail15') {
         pendingCardUpdates.clear();
         updateModal();
       } else {
         updateSummary();
-
-        // HANYA update unit baterai yang datanya baru masuk (100% sama seperti Card 1)
         pendingCardUpdates.forEach((battData) => {
           blinkUnitIndicators(battData);
-          if (currentViewMode === 'card') {
-            update_cards(battData);
-          } else if (currentViewMode === 'card2') {
-            updateSingleCard2(battData);
-          } else if (currentViewMode === 'table') {
-            updateSingleTableRow(battData);
-          }
+          if (activeView === 'card') update_cards(battData);
+          else if (activeView === 'card2') updateSingleCard2(battData);
+          else if (activeView === 'table') updateSingleTableRow(battData);
         });
         pendingCardUpdates.clear();
       }
@@ -3917,7 +3912,13 @@ function updateModal() {
       if (btnCard2) { btnCard2.classList.add('bg-gray-700', 'text-white', 'shadow'); btnCard2.classList.remove('text-gray-400'); }
       renderBatteryCard2();
     } else {
-      if (cardContainer && hasData) cardContainer.classList.remove('hidden');
+      if (cardContainer && hasData) {
+        cardContainer.classList.remove('hidden');
+        if (typeof reRenderAllCards === 'function') {
+          reRenderAllCards();
+          document.querySelectorAll('#batteryGrid .battery-card').forEach(el => el.classList.remove('hidden'));
+        }
+      }
       if (btnCard) { btnCard.classList.add('bg-gray-700', 'text-white', 'shadow'); btnCard.classList.remove('text-gray-400'); }
     }
   }
