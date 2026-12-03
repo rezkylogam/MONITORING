@@ -4007,9 +4007,9 @@ function updateSingleCard2(batt) {
       '</div>',
       '</div>',
       '<div class="card2-temp-row">',
-      `<div class="card2-temp-chip"><span class="text-gray-400">Temp 1:</span><span id="c2-t1-${uid}" class="font-bold text-white">--°C</span></div>`,
-      `<div class="card2-temp-chip"><span class="text-gray-400">Temp 2:</span><span id="c2-t2-${uid}" class="font-bold text-white">--°C</span></div>`,
-      `<div class="card2-temp-chip"><span class="text-gray-400">Temp 3:</span><span id="c2-t3-${uid}" class="font-bold text-white">--°C</span></div>`,
+      `<div class="card2-temp-chip"><span class="text-gray-400">Energi:</span><span id="c2-t1-${uid}" class="font-bold text-white">0.00kWh</span></div>`,
+      `<div class="card2-temp-chip"><span class="text-gray-400">Waktu:</span><span id="c2-t2-${uid}" class="font-bold text-white">--</span></div>`,
+      `<div class="card2-temp-chip"><span class="text-gray-400">Suhu:</span><span id="c2-t3-${uid}" class="font-bold text-white">--°C</span></div>`,
       '</div>',
       '<div>',
       `<div class="card2-cells-header flex items-center justify-between"><span class="text-xs font-bold text-white">Cell Voltages</span><span id="c2-diff-${uid}" class="text-xs font-semibold text-gray-300">Δ 0 mV</span></div>`,
@@ -4052,11 +4052,24 @@ function updateSingleCard2(batt) {
 
   document.getElementById(`c2-volt-${uid}`).textContent = `${voltVal.toFixed(1)} V`;
 
-  const t1 = (batt.cell_temps && batt.cell_temps[0] !== undefined) ? batt.cell_temps[0] : (batt.min_temp ?? '--');
-  const t2 = (batt.cell_temps && batt.cell_temps[1] !== undefined) ? batt.cell_temps[1] : (batt.max_temp ?? '--');
-  const t3 = (batt.cell_temps && batt.cell_temps[2] !== undefined) ? batt.cell_temps[2] : (batt.min_temp ?? '--');
-  document.getElementById(`c2-t1-${uid}`).textContent = `${t1}°C`;
-  document.getElementById(`c2-t2-${uid}`).textContent = `${t2}°C`;
+  const remAh = parseFloat(batt.remaining) || 0;
+  const fullAh = parseFloat(batt.capacity) || 100;
+  const sisaKwh = (remAh * 48) / 1000;
+  const fullKwh = (fullAh * 48) / 1000;
+  const absWatt = Math.abs(voltVal * currVal);
+
+  let sisaWaktuStr = '--';
+  if (absWatt > 5) {
+    const targetKwh = isCharging ? Math.max(0, fullKwh - sisaKwh) : sisaKwh;
+    const totalMenit = Math.round((targetKwh / (absWatt / 1000)) * 60);
+    const jam = Math.floor(totalMenit / 60);
+    const menit = totalMenit % 60;
+    sisaWaktuStr = jam > 0 ? `${jam}j ${menit}m` : `${menit}m`;
+  }
+
+  const t3 = (batt.cell_temps && batt.cell_temps[0] !== undefined) ? batt.cell_temps[0] : (batt.min_temp ?? '--');
+  document.getElementById(`c2-t1-${uid}`).textContent = `${sisaKwh.toFixed(2)}kWh`;
+  document.getElementById(`c2-t2-${uid}`).textContent = sisaWaktuStr;
   document.getElementById(`c2-t3-${uid}`).textContent = `${t3}°C`;
   document.getElementById(`c2-diff-${uid}`).textContent = `Δ ${batt.cell_vdif || 0} mV`;
 
