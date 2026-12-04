@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="manifest" href="MANIFEST-BMS.json">
+  <link rel="manifest" href="MANIFEST-HUAWEI.json">
   <meta charset="UTF-8">
   <meta id="viewportMeta" name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
@@ -62,6 +62,11 @@
     
 /* Susunan Khusus HP Android & iPhone (Ukuran Teks Tetap) */
 @media (max-width: 1023px) {
+  .battery-card, .summary-card, .card2-box {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: rgba(17, 24, 39, 0.72) !important;
+  }
   #summarySection .summary-card > .grid > div {
     display: grid !important;
     grid-template-columns: auto auto !important;
@@ -165,7 +170,7 @@
   #batteryGrid .battery-card { padding: 1.65rem !important; }
   #batteryGrid .battery-card h3 { font-size: 1.75rem !important; line-height: 2.15rem !important; }
   #batteryGrid .battery-card h3 span { font-size: 1.45rem !important; }
-  #batteryGrid .led { width: 17px !important; height: 17px !important; }
+  #batteryGrid .led, #batteryCard2Grid .led { width: 17px !important; height: 17px !important; }
   #batteryGrid .battery-card .mb-4 span { font-size: 1.35rem !important; }
   #batteryGrid .mini-batt-body { height: 24px !important; }
   #batteryGrid .mini-batt-cap { height: 14px !important; width: 7px !important; }
@@ -180,13 +185,15 @@
   #batteryGrid .battery-card .border-t { padding-top: 1rem !important; margin-top: 1.25rem !important; }
   #batteryGrid .battery-card .border-t span { font-size: 1.25rem !important; }
 
-  /* 3. Mode Tampilan Table */
+  /* 3. Mode Tampilan Table (Khusus Laptop / PC) */
+  #batteryTableContainer table { table-layout: fixed !important; width: 100% !important; }
   #batteryTableContainer th { font-size: 1.2rem !important; padding: 1.2rem 1rem !important; }
-  #batteryTableContainer td { font-size: 1.45rem !important; padding: 1.25rem 1rem !important; }
+  #batteryTableContainer td { font-size: 1.45rem !important; padding: 1.15rem 1rem !important; line-height: 1 !important; }
+  #batteryTableContainer td .digital-3d-val { font-size: 2.05rem !important; line-height: 0.85 !important; }
   #batteryTableContainer td .font-bold { font-size: 1.5rem !important; }
   #batteryTableContainer td .text-\[11px\] { font-size: 1.05rem !important; }
   #batteryTableContainer td .w-16 { width: 6rem !important; height: 2.4rem !important; }
-
+  
   /* 4. Gambar No. 2: Pop-up Detail 15 Sel (Perbesar Semua Teks, Angka & Bar) */
   #batteryModal > div {
     max-width: 82vw !important;
@@ -290,6 +297,17 @@
     font-weight: 900 !important;
     border-width: 0px !important;
     border-radius: 8px !important;
+  }
+
+  /* 5E-2. Perbesar Angka Arus MPPT di Bawah Panah Solar Panel Khusus Laptop / PC */
+  #modalDiagramPlts .display-arus-mppt {
+    font-size: 1.9vw !important;   /* <-- Mengikuti lebar layar laptop agar terlihat besar & tegas */
+    font-weight: 900 !important;
+  }
+
+  #modalDiagramPlts .display-daya-mppt {
+    font-size: 1.9vw !important;
+    font-weight: 900 !important;
   }
 
       /* 5F. Perbesar Teks & Angka "Hasil Pendapatan Hari Ini" (Khusus Laptop / PC) */
@@ -689,13 +707,6 @@
 </style>
 <!-- Font Digital 7-Segment & Efek 3D Neon Persis Gambar 2 -->
 <style>
-  @font-face {
-    font-family: 'DSEG7Classic';
-    src: url('https://jsdelivr.net') format('woff2');
-    font-weight: bold;
-    font-style: normal;
-  }
-
   .digital-3d-val {
     font-family: 'DSEG7Classic', 'Digital-7 Mono', monospace;
     font-size: 1.45rem;
@@ -776,15 +787,390 @@
     transform: scale(1.03);
     transition: all 0.12s ease-out;
   }
+      @keyframes alarmBlinkRed {
+      0%, 100% { border-color: #ef4444; box-shadow: 0 0 18px rgba(239, 68, 68, 0.75); }
+      50% { border-color: #7f1d1d; box-shadow: none; }
+    }
+    @keyframes alarmBlinkAmber {
+      0%, 100% { border-color: #f59e0b; box-shadow: 0 0 15px rgba(245, 158, 11, 0.65); }
+      50% { border-color: #78350f; box-shadow: none; }
+    }
+    @keyframes alarmBlinkGreen {
+      0%, 100% { border-color: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.65); }
+      50% { border-color: #064e3b; box-shadow: none; }
+    }
+    .card-alarm-crit { animation: alarmBlinkRed 0.7s infinite !important; border-width: 2px !important; }
+    .card-alarm-warn { animation: alarmBlinkAmber 1.1s infinite !important; border-width: 2px !important; }
+    .card-alarm-full { animation: alarmBlinkGreen 1.5s infinite !important; border-width: 2px !important; }
 </style>
 
-<style>*, ::before, ::after{--tw-border-spacing-x:0; ... </style></head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0; ... </style>
+<style>
+  /* Perjelas semua judul bagian (KAPASITAS & KESEHATAN, TEGANGAN & KESEIMBANGAN SEL, dll.) */
+  #batteryModal .text-\[11px\].uppercase {
+    color: #e2e8f0 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  /* Perjelas semua label parameter (Siklus, Suhu Min/Max, Pack Voltage, Min Cell, dll.) */
+  #batteryModal .text-\[10px\] {
+    color: #cbd5e1 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Perjelas label "CELL 1" sampai "CELL 15" */
+  #batteryModal #modalCells > div > div:first-child {
+    color: #f8fafc !important;
+    font-weight: 800 !important;
+  }
+
+  /* Tambahan ketegasan ukuran teks label khusus layar HP (Mobile) */
+  @media (max-width: 1023px) {
+    #batteryModal .text-\[11px\].uppercase {
+      font-size: 12.5px !important;
+    }
+    #batteryModal .text-\[10px\] {
+      font-size: 11.5px !important;
+    }
+    #batteryModal #modalCells > div > div:first-child {
+      font-size: 11.5px !important;
+    }
+  }
+
+  /* Efek LED 3D Glossy Merah pada Pop-up Detail 15 Sel (#led-modal) */
+  #led-modal {
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 50% !important;
+    position: relative !important;
+    display: inline-block !important;
+    background: radial-gradient(circle at 35% 30%, #64748b 0%, #334155 55%, #0f172a 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.4) !important;
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.25),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.8),
+      0 2px 4px rgba(0, 0, 0, 0.5) !important;
+    transition: all 0.2s ease !important;
+  }
+
+  #led-modal::after {
+    content: '';
+    position: absolute;
+    top: 2.5px;
+    left: 3.5px;
+    width: 5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    transform: rotate(-25deg);
+    pointer-events: none;
+  }
+
+  #led-modal.active {
+    background: radial-gradient(circle at 35% 30%, #fecaca 0%, #ef4444 45%, #b91c1c 80%, #7f1d1d 100%) !important;
+    border-color: #fca5a5 !important;
+    transform: scale(1.15) !important;
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.9),
+      0 0 8px #ef4444,
+      0 0 16px rgba(239, 68, 68, 0.9),
+      0 0 28px rgba(220, 38, 38, 0.7) !important;
+  }
+</style>
+  
+<style>
+  /* === GAYA KHUSUS TAMPILAN CARD 2 === */
+  .card2-box {
+    background-color: rgba(31, 41, 55, 0.40);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1.25rem;
+    padding: 0.95rem 1rem;
+    color: #f3f4f6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+  }
+  .card2-box:hover { transform: translateY(-4px); border-color: #3f434a; }
+
+  .card2-status-pill {
+    background-color: rgba(24, 35, 29, 0.55);
+    border: 1px solid rgba(34, 68, 51, 0.7);
+    border-radius: 0.75rem;
+    padding: 0.45rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .card2-status-pill.is-discharging { background-color: rgba(39, 27, 22, 0.55); border-color: rgba(82, 46, 30, 0.7); }
+  .card2-status-pill.is-standby { background-color: rgba(28, 30, 34, 0.55); border-color: rgba(51, 55, 64, 0.7); }
+
+  .card2-flow-track {
+    flex: 1; height: 2px;
+    background-color: rgba(16, 185, 129, 0.25);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card2-status-pill.is-discharging .card2-flow-track { background-color: rgba(249, 115, 22, 0.25); }
+  .card2-flow-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background-color: #10b981; box-shadow: 0 0 6px #10b981;
+    animation: pulseDot2 1.6s infinite ease-in-out;
+  }
+  .card2-status-pill.is-discharging .card2-flow-dot { background-color: #f97316; box-shadow: 0 0 6px #f97316; }
+  .card2-flow-dot:nth-child(2) { animation-delay: 0.3s; }
+  .card2-flow-dot:nth-child(3) { animation-delay: 0.6s; }
+  @keyframes pulseDot2 {
+    0%, 100% { opacity: 0.3; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  .card2-dial {
+    width: 86px; height: 86px; border-radius: 50%;
+    position: relative; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 30%, #2a2d32, #121316);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+  }
+  .card2-dial-ring {
+    position: absolute; inset: 4px; border-radius: 50%;
+    -webkit-mask: radial-gradient(transparent 59%, #000 61%);
+    mask: radial-gradient(transparent 59%, #000 61%);
+  }
+  .card2-dial-inner {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #23262b, #141518);
+    border: 1px solid #32363e;
+    display: flex; align-items: center; justify-content: center; z-index: 2;
+  }
+
+  /* === KOTAK IKON BATERAI HORIZONTAL VOLTAGE (KUTUB DI KANAN) === */
+  .card2-metrics-box {
+    flex: 1;
+    background-color: rgba(17, 24, 39, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.9rem;
+    padding: 0.6rem 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .card2-hbatt-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .card2-hbatt-body {
+    flex: 1;
+    height: 46px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #0b0f19 0%, #161d2e 50%, #090d16 100%);
+    border: 1.5px solid #64748b;
+    padding: 2.5px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 3px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  .card2-hbatt-fill {
+    height: 100%;
+    border-radius: 5.5px;
+    transition: width 0.5s ease;
+    position: relative;
+  }
+
+  /* Kilau kaca 3D bagian atas ikon baterai */
+  .card2-hbatt-body::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 46%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border-radius: 6px 6px 0 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .card2-hbatt-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.8);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Kutub Positif (+) Menghadap ke Kanan */
+  .card2-hbatt-cap {
+    width: 7px;
+    height: 22px;
+    background: linear-gradient(180deg, #f1f5f9 0%, #94a3b8 50%, #475569 100%);
+    border: 1px solid #334155;
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+    box-shadow: 2px 1px 4px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    flex-shrink: 0;
+  }
+
+  /* === 3 KOLOM TEMP: 1 BARIS SEJAJAR & RAPAT TANPA SPASI BAWAH === */
+  .card2-temp-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .card2-temp-chip {
+    background-color: rgba(17, 24, 39, 0.50);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.55rem;
+    padding: 0.32rem 0.25rem;
+    font-size: 0.67rem;
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .card2-cells-grid {
+    display: grid; grid-template-columns: repeat(15, minmax(0, 1fr));
+    gap: 3px; margin-top: 0.4rem;
+  }
+  .card2-cell-col { display: flex; flex-direction: column; align-items: center; }
+  .card2-cell-bar-wrap {
+    width: 100%; height: 46px; background-color: rgba(17, 24, 39, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 4px; padding: 1.5px;
+    display: flex; align-items: flex-end; overflow: hidden;
+  }
+  .card2-cell-bar-fill {
+  width: 100%; height: 100%; border-radius: 2.5px;
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 0.35s ease;
+  will-change: transform;
+}
+  .card2-cell-label { font-size: 8.5px; color: #9ca3af; margin-top: 3px; font-weight: 600; }
+  .card2-cell-volt { font-size: 7.5px; color: #10b981; margin-top: 1px; letter-spacing: -0.5px; }
+
+  /* === PENYESUAIAN KHUSUS LAPTOP / PC (DIPERLEBAR, TINGGI & TEKS DIPERBESAR) === */
+  @media (min-width: 1024px) {
+    #btnViewTable, #btnViewCard, #btnViewCard2 { font-size: 1.15rem !important; padding: 0.55rem 1.15rem !important; }
+    .card2-box { padding: 1.35rem 1.5rem; }
+
+    /* Header Kartu (HUAWEI B1 2025 & Cycles) */
+    .card2-header-title { font-size: 1.05rem !important; }
+    .card2-header-cycles { font-size: 0.95rem !important; }
+
+    /* Kotak Status Discharging / Charging (Tinggi & Teks Diperbesar) */
+    .card2-status-pill {
+      padding: 0.85rem 1.15rem !important;
+      border-radius: 0.9rem !important;
+      margin-bottom: 1.05rem !important;
+      gap: 0.85rem !important;
+    }
+    .card2-status-label { font-size: 1.15rem !important; }
+    .card2-status-metrics { font-size: 1.15rem !important; }
+    .card2-flow-track { height: 3px !important; }
+    .card2-flow-dot { width: 8px !important; height: 8px !important; }
+
+    /* Dial SOC & Ikon Baterai Horizontal Voltage */
+    .card2-dial { width: 118px; height: 118px; }
+    .card2-dial-inner { width: 76px; height: 76px; }
+    .card2-dial-text { font-size: 1.65rem !important; }
+    .card2-dial-pct { font-size: 0.85rem !important; }
+
+    .card2-metrics-box { padding: 0.95rem 1.15rem; gap: 0.85rem; }
+    .card2-hbatt-body { height: 64px; border-radius: 10px; }
+    .card2-hbatt-fill { border-radius: 7px; }
+    .card2-hbatt-text { font-size: 1.85rem; }
+    .card2-hbatt-cap { width: 10px; height: 30px; }
+
+    /* 3 Kolom Temp */
+    .card2-temp-row { gap: 0.75rem; margin-bottom: 0.85rem; }
+    .card2-temp-chip {
+      padding: 0.65rem 0.85rem;
+      font-size: 1.05rem;
+      border-radius: 0.75rem;
+      gap: 0.45rem;
+    }
+
+    /* Cell Voltages & 15 Bar Sel */
+    .card2-cells-header { font-size: 1.05rem !important; }
+    .card2-cell-bar-wrap { height: 60px; }
+    .card2-cell-label { font-size: 11px; margin-top: 4px; }
+    .card2-cell-volt { font-size: 9.5px; }
+  }
+</style>
+
+<style>
+  @media (max-width: 1023px) {
+    /* 1. Ringankan Card 2 (hilangkan shadow berat & animasi titik) */
+    .card2-box, .card2-dial, .card2-hbatt-body {
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .card2-flow-dot {
+      animation: none !important;
+      box-shadow: none !important;
+    }
+
+    /* 2. Ringankan Table (kurangi 5 lapis text-shadow neon menjadi 1 lapis ringan) */
+    .digital-3d-val {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9) !important;
+    }
+
+    /* 3. Ringankan Modal Diagram PLTS (hapus efek pendar cahaya/blur) */
+    #modalDiagramPlts .ikon-matahari-plts,
+    #modalDiagramPlts .bulatan-aliran,
+    #modalDiagramPlts .display-arus-mppt,
+    #modalDiagramPlts .display-daya-mppt,
+    #modalDiagramPlts .display-info-dc {
+      filter: none !important;
+      box-shadow: none !important;
+      text-shadow: 0 1px 3px #000000 !important;
+    }
+    #modalDiagramPlts .matahari-inti-3d,
+    #modalDiagramPlts .panah-sinar-1,
+    #modalDiagramPlts .panah-sinar-2,
+    #modalDiagramPlts .panah-sinar-3 {
+      animation: none !important;
+    }
+  }
+</style>
+
+</head>
 <body class="min-h-screen flex flex-col dark connected" data-theme="dark">
-<!-- WADAH LATAR BELAKANG DINAMIS PER ID LOGGER -->
-<div id="dynamic-bg-layer" style="position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;">
-  <img id="custom-bg-img" alt="" style="display:none; width:100%; height:100%; object-fit:cover;" />
-  <video id="custom-bg-vid" autoplay loop muted playsinline style="display:none; width:100%; height:100%; object-fit:cover;"></video>
-  <div id="custom-bg-overlay" style="display:none; position:absolute; inset:0; background:rgba(10, 14, 23, 0.60);"></div>
+<!-- WADAH LATAR BELAKANG DINAMIS PER ID LOGGER (TERISOLASI KE HARDWARE GPU) -->
+<div id="dynamic-bg-layer" style="position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; transform:translate3d(0,0,0); will-change:transform;">
+  <img id="custom-bg-img" alt="" style="display:none; width:100%; height:100%; object-fit:cover; transform:translate3d(0,0,0);" />
+  <video id="custom-bg-vid" autoplay loop muted playsinline preload="auto" disablePictureInPicture style="display:none; width:100%; height:100%; object-fit:cover; transform:translate3d(0,0,0);"></video>
+  
+  <!-- Video Bawaan di dalam Layer GPU -->
+  <video id="default-bg-vid" autoplay loop muted playsinline preload="auto" disablePictureInPicture style="display:block; width:100%; height:100%; object-fit:cover; transform:translate3d(0,0,0);">
+    <source src="background.mp4" type="video/mp4">
+  </video>
+
+  <!-- Overlay Gelap Pengganti Opacity (Default 70% = sama dengan opacity-30) -->
+  <div id="custom-bg-overlay" style="display:block; position:absolute; inset:0; background:rgba(0, 0, 0, 0.70); pointer-events:none;"></div>
 </div>
 
 <!-- Layar Selamat Datang (Splash Screen) untuk Mengaktifkan Suara -->
@@ -802,10 +1188,6 @@
         </button>
     </div>
 </div>
-
-<video autoplay loop muted playsinline class="fixed top-0 left-0 w-full h-full object-cover -z-10 pointer-events-none opacity-30">
-    <source src="background.mp4" type="video/mp4">
-</video>
 
 <!-- Header -->
 <header id="mainHeader" class="bg-gradient-to-r text-white shadow-lg w-full relative">
@@ -879,7 +1261,7 @@
     
     <div class="mb-4 pr-6">
       <h2 class="text-xl sm:text-2xl font-bold mb-1 text-gray-900">⚙️ Pengaturan BMS Online</h2>
-      <p class="text-xs sm:text-sm text-gray-500">Kirim perintah konfigurasi langsung ke BMS Huawei via ESP32 & RS485.</p>
+      <p class="text-xs sm:text-sm text-gray-500">Kirim perintah konfigurasi langsung ke BMS Huawei via ESP8266 & RS485.</p>
     </div>
 
     <div id="settingFeedbackBox" class="hidden mb-4 p-3.5 rounded-xl text-sm font-semibold"></div>
@@ -1038,18 +1420,38 @@
     <div class="mb-6 flex justify-between items-start">
       <h2 class="text-xl font-semibold text-white-900">BATERAI SISTEM 48V DC</h2>
       
-          <!-- Kelompok Kanan: Jumlah Baterai (Atas) & Jam Real-time (Bawah) -->
-        <div class="flex flex-col items-end gap-1">
+        <!-- Kelompok Kanan: Jumlah Baterai (Atas), Jam Real-time (Tengah), & Tombol Buzzer (Bawah) -->
+        <div class="flex flex-col items-end gap-1.5">
             <div class="text-lg text-white-100">
                 <span id="total-batteries">6</span> Baterai Terkoneksi
             </div>
-            <div id="realtime-clock" class="text-lg font-semibold text-gray-300"></div>
-        </div>
+        <div id="realtime-clock" class="text-lg font-semibold text-gray-300"></div>
+      </div>
+    </div>
+    
+    <div id="online-alarm-banner" class="hidden mb-5 rounded-xl border-2 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">🚨</span>
+        <span id="online-alarm-text" class="font-bold text-sm sm:text-base text-white">PERINGATAN TEGANGAN BATERAI!</span>
+      </div>
+      <button type="button" onclick="sendRemoteBuzzerCmd('MUTE_BUZZER')" class="bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition">
+        🔇 MUTE BUZZER ESP8266
+      </button>
     </div>
     
         <!-- Summary Section dengan Ikon 3D -->
     <div id="summarySection" class="mb-8 hidden">
-      <h3 class="text-lg font-semibold text-light gray-850 mb-4">RINGKASAN SISTEM TOTAL</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-lg font-semibold text-light gray-850">RINGKASAN SISTEM TOTAL</h3>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="sendRemoteBuzzerCmd('TEST_BUZZER')" class="bg-amber-600 hover:bg-amber-500 active:scale-95 text-white font-bold text-xs sm:text-sm px-3 py-1.5 rounded-lg shadow transition">
+                    🔔 Test Buzzer
+                </button>
+                <button type="button" onclick="sendRemoteBuzzerCmd('MUTE_BUZZER')" class="bg-red-600 hover:bg-red-500 active:scale-95 text-white font-bold text-xs sm:text-sm px-3 py-1.5 rounded-lg shadow transition">
+                    🔇 Mute Buzzer
+                </button>
+            </div>
+        </div>
       <div class="summary-card rounded-xl border border-gray-700/50 shadow-sm p-5">
         <div class="grid grid-cols-3 gap-4 text-center justify-center text-lg">
           
@@ -1207,18 +1609,22 @@
         DAFTAR UNIT BATERAI <span class="text-sm sm:text-base font-normal text-slate-400">(Klik untuk detail 15 sel)</span>
       </h3>
 
-      <!-- Tombol Pengubah Tampilan Table / Card di Pojok Kanan -->
+      <!-- Tombol Pengubah Tampilan Table / Card 1 / Card 2 di Pojok Kanan -->
       <div class="inline-flex bg-gray-800/90 border border-gray-700 p-1 rounded-lg shadow-sm ml-auto">
         <button id="btnViewTable" onclick="setBatteryViewMode('table')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition">
           <i class="fas fa-table"></i> Table
         </button>
         <button id="btnViewCard" onclick="setBatteryViewMode('card')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-gray-700 text-white shadow transition">
-          <i class="fas fa-th-large"></i> Card
+          <i class="fas fa-th-large"></i> Card 1
+        </button>
+        <button id="btnViewCard2" onclick="setBatteryViewMode('card2')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition">
+          <i class="fas fa-battery-three-quarters"></i> Card 2
         </button>
       </div>
     </div>
 
    <div id="batteryGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-5 hidden"></div>
+   <div id="batteryCard2Grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 hidden mb-6"></div>
 
     <!-- Wadah Tampilan Table -->
     <div id="batteryTableContainer" class="hidden overflow-x-auto rounded-xl border border-gray-700/60 bg-gray-900/60 shadow-sm mb-6">
@@ -1258,7 +1664,7 @@
   </div>
 </footer>
 
-<!-- Modal Detail Baterai (Tema Gelap Presisi seperti Lokal ESP32) -->
+<!-- Modal Detail Baterai (Tema Gelap Presisi seperti Lokal ESP8266) -->
 <div id="batteryModal" class="fixed inset-0 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
   <div class="w-full max-w-2xl rounded-xl border shadow-2xl overflow-hidden text-slate-200 flex flex-col max-h-[90vh]" style="background-color: #161922; border-color: #2d3343;">
     
@@ -1398,16 +1804,19 @@
   // Fungsi untuk mengurutkan baterai berdasarkan typeBattery dan address
   function sortBatteries() {
     batteries.sort((a, b) => {
-      // Urutkan berdasarkan typeBattery terlebih dahulu
       if (a.typeBattery < b.typeBattery) return -1;
       if (a.typeBattery > b.typeBattery) return 1;
-      
-      // Jika typeBattery sama, urutkan berdasarkan address
       return parseInt(a.addr) - parseInt(b.addr);
     });
-    
-    // Setelah mengurutkan array, re-render semua card
-    reRenderAllCards();
+
+    const activeView = (typeof getActiveViewState === 'function') ? getActiveViewState() : currentViewMode;
+    if (activeView === 'card') {
+      reRenderAllCards();
+      document.querySelectorAll('#batteryGrid .battery-card').forEach(el => el.classList.remove('hidden'));
+    } else if (activeView === 'card2' || activeView === 'table') {
+      if (typeof reorderCard2AndTable === 'function') reorderCard2AndTable();
+    }
+    updateConnectionCount();
   }
   
   // Fungsi untuk merender ulang semua card berdasarkan urutan terbaru
@@ -1430,6 +1839,12 @@
       let card = document.createElement("div");
       card.id = cardId;
       card.className = "battery-card rounded-xl shadow-sm p-5 cursor-pointer hover:shadow-md fade-in hidden";
+      const vNum = parseFloat(batt.voltage);
+    if (!isNaN(vNum) && vNum > 10) {
+      if (vNum >= 54.7 || vNum <= 48.0) card.classList.add("card-alarm-crit");
+      else if (vNum <= 48.4) card.classList.add("card-alarm-warn");
+      else if (vNum >= 53.0) card.classList.add("card-alarm-full");
+    }
       card.dataset.loggerId = batt.loggerId;
       card.dataset.addr = String(batt.addr);
       card.dataset.typeBattery = batt.typeBattery;
@@ -1591,20 +2006,7 @@
       else if (batt.soc > 30) socBar.className = 'progress-fill bg-yellow-500';
       else socBar.className = 'progress-fill bg-red-500';
 
-      // Blink LED
-      const led = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
-      led.classList.add("active");
-      setTimeout(() => led.classList.remove("active"), 250);
-
-      // Set timeout untuk remove card
-      cardTimers[cardId] = setTimeout(() => {
-        let c = document.getElementById(cardId);
-        if (c) {
-          c.remove();
-          removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
-        }
-        delete cardTimers[cardId];
-      }, 30000);
+      blinkUnitIndicators(batt);
     });
     
     updateConnectionCount();
@@ -1652,6 +2054,83 @@
   client2 = virtualClient;
 }
 
+  // Penjadwal render UI halus agar video latar di HP tidak tersendat saat data MQTT padat
+let uiRenderScheduled = false;
+let pendingCardUpdates = new Map();
+
+function getActiveViewState() {
+  const modalDiag = document.getElementById('modalDiagramPlts');
+  if (modalDiag && !modalDiag.classList.contains('hidden')) return 'plts';
+  if (currentAddr !== null && modal && !modal.classList.contains('hidden')) return 'detail15';
+  return currentViewMode;
+}
+
+function blinkUnitIndicators(batt) {
+  const activeView = getActiveViewState();
+
+  if (activeView === 'card') {
+    const led1 = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+    if (led1) {
+      led1.classList.add("active");
+      setTimeout(() => led1.classList.remove("active"), 250);
+    }
+  } else if (activeView === 'card2') {
+    const led2 = document.getElementById(`led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+    if (led2) {
+      led2.classList.add("active");
+      setTimeout(() => led2.classList.remove("active"), 250);
+    }
+  } else if (activeView === 'table') {
+    const tblIcon = document.getElementById(`tbl-batt-icon-${batt.addr}`);
+    if (tblIcon) {
+      tblIcon.classList.add("batt-icon-pulse-green");
+      setTimeout(() => {
+        const el = document.getElementById(`tbl-batt-icon-${batt.addr}`);
+        if (el) el.classList.remove("batt-icon-pulse-green");
+      }, 280);
+    }
+  }
+
+  const cardId = `card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
+  if (cardTimers[cardId]) clearTimeout(cardTimers[cardId]);
+  cardTimers[cardId] = setTimeout(() => {
+    let c = document.getElementById(cardId);
+    if (c) c.remove();
+    removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
+    delete cardTimers[cardId];
+  }, 30000);
+}
+
+function scheduleSmoothUiUpdate() {
+  if (uiRenderScheduled) return;
+  uiRenderScheduled = true;
+
+  setTimeout(() => {
+    requestAnimationFrame(() => {
+      const activeView = getActiveViewState();
+
+      if (activeView === 'plts') {
+        pendingCardUpdates.clear();
+        if (typeof perbaruiAnimasiDiagram === 'function') perbaruiAnimasiDiagram();
+      } else if (activeView === 'detail15') {
+        pendingCardUpdates.clear();
+        updateModal();
+      } else {
+        updateSummary();
+        pendingCardUpdates.forEach((battData) => {
+          blinkUnitIndicators(battData);
+          if (activeView === 'card') update_cards(battData);
+          else if (activeView === 'card2') updateSingleCard2(battData);
+          else if (activeView === 'table') updateSingleTableRow(battData);
+        });
+        pendingCardUpdates.clear();
+      }
+
+      uiRenderScheduled = false;
+    });
+  }, 600);
+}
+  
   function handleJSON(topic, message){
     if(topic == "sysMon/"+xxx[0]+"/info/" || topic == "sysMon/"+xxx[0]+"/info" ){
       let a = message.toString().split(",");
@@ -1672,21 +2151,17 @@
       try {
         const raw = JSON.parse(message.toString());
         const batt = normalizeFromMqtt(raw, topic);
-        console.log("ISI DATA MQTT:", raw);
-
         const idx = batteries.findIndex(b => b.loggerId === batt.loggerId && b.addr === batt.addr && b.typeBattery === batt.typeBattery);
         if (idx >= 0) { 
           batteries[idx] = batt;
-          update_cards(batt);
+          pendingCardUpdates.set(`${batt.loggerId}-${batt.typeBattery}-${batt.addr}`, batt);
         } else {
           batt.elementId = `battery-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
           batteries.push(batt);
-          // Setelah menambahkan baterai baru, urutkan semua baterai
           sortBatteries();
         }
 
-        updateSummary();
-        updateModal(); 
+        scheduleSmoothUiUpdate(); 
       } catch (e) {
         console.error("Invalid JSON", e);
       }
@@ -1758,34 +2233,46 @@
     function updateConnectionCount() {
     document.getElementById('total-batteries').textContent = batteries.length.toString();
     const tableContainer = document.getElementById('batteryTableContainer');
+    const card2Container = document.getElementById('batteryCard2Grid');
     
     if (batteries.length === 0) {
       grid.classList.add('hidden');
       if (tableContainer) tableContainer.classList.add('hidden');
+      if (card2Container) card2Container.classList.add('hidden');
       emptyState.classList.remove('hidden');
       summarySection.classList.add('hidden');
     } else {
       emptyState.classList.add('hidden');
       summarySection.classList.remove('hidden');
 
+      grid.classList.add('hidden');
+      if (tableContainer) tableContainer.classList.add('hidden');
+      if (card2Container) card2Container.classList.add('hidden');
+
       if (typeof currentViewMode !== 'undefined' && currentViewMode === 'table') {
-        grid.classList.add('hidden');
         if (tableContainer) tableContainer.classList.remove('hidden');
         if (typeof renderBatteryTable === 'function') renderBatteryTable();
+      } else if (typeof currentViewMode !== 'undefined' && currentViewMode === 'card2') {
+        if (card2Container) card2Container.classList.remove('hidden');
+        if (typeof renderBatteryCard2 === 'function') renderBatteryCard2();
       } else {
         grid.classList.remove('hidden');
-        if (tableContainer) tableContainer.classList.add('hidden');
       }
     }
   }
   
   function removeBatteryFromArray(loggerId, typeBattery, addr) {
-    batteries = batteries.filter(b => !(b.loggerId === loggerId && b.typeBattery === typeBattery && b.addr === addr));
-    updateConnectionCount();
-    updateSummary();
-    // Setelah menghapus baterai, urutkan ulang
-    sortBatteries();
-  }
+  const c2El = document.getElementById(`c2-card-${loggerId}-${typeBattery}-${addr}`);
+  if (c2El) c2El.remove();
+
+  const tblEl = document.getElementById(`tbl-row-${loggerId}-${typeBattery}-${addr}`);
+  if (tblEl) tblEl.remove();
+
+  batteries = batteries.filter(b => !(b.loggerId === loggerId && b.typeBattery === typeBattery && b.addr === addr));
+  updateConnectionCount();
+  updateSummary();
+  sortBatteries();
+}
   
   function getSocColorClass(soc) {
     let val = parseFloat(soc);
@@ -1807,6 +2294,13 @@
     }
 
     // Update card yang sudah ada
+    card.classList.remove("card-alarm-crit", "card-alarm-warn", "card-alarm-full");
+    const vUpd = parseFloat(batt.voltage);
+    if (!isNaN(vUpd) && vUpd > 10) {
+      if (vUpd >= 54.7 || vUpd <= 48.0) card.classList.add("card-alarm-crit");
+      else if (vUpd <= 48.4) card.classList.add("card-alarm-warn");
+      else if (vUpd >= 53.0) card.classList.add("card-alarm-full");
+    }
     document.getElementById(`soc-value-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`).textContent = `${batt.soc}%`;
     let progressBar = document.getElementById(`soc-bar-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
     if (progressBar) {
@@ -1859,10 +2353,16 @@ if (cyclesElem) {
       }
     }
 
-    const led = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
-    if (led) {
-      led.classList.add("active");
-      setTimeout(() => led.classList.remove("active"), 250);
+    const led1 = document.getElementById(`led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+    if (led1) {
+      led1.classList.add("active");
+      setTimeout(() => led1.classList.remove("active"), 250);
+    }
+
+    const led2 = document.getElementById(`led-card2-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`);
+    if (led2) {
+      led2.classList.add("active");
+      setTimeout(() => led2.classList.remove("active"), 250);
     }
 
     // Nyalakan seluruh sisi ikon baterai 3D di Table selama 280ms saat data unit ini masuk
@@ -1938,8 +2438,122 @@ if (cyclesElem) {
   document.getElementById("avg-temp").textContent = tempRange;
   document.getElementById("total-current").textContent = totalCurrent.toFixed(2) + " A";
   document.getElementById("total-power").textContent = totalPower.toFixed(2) + " W";
+  checkOnlineVoltageAlarm();
 }
 
+    let isPhoneAlarmMuted = false;
+  let lastPhoneAlarmState = "NORMAL";
+  let lastPhoneBeepTime = 0;
+
+  function playPhoneBeep(freq = 880, durationMs = 220, count = 2) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      for (let i = 0; i < count; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.25;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const start = ctx.currentTime + i * ((durationMs + 120) / 1000);
+        osc.start(start);
+        osc.stop(start + (durationMs / 1000));
+      }
+    } catch (e) {}
+  }
+
+  function checkOnlineVoltageAlarm() {
+    const banner = document.getElementById("online-alarm-banner");
+    const txt = document.getElementById("online-alarm-text");
+    if (!banner || !txt) return;
+
+    let state = "NORMAL";
+    let unitId = "";
+
+    batteries.forEach(b => {
+      const v = parseFloat(b.voltage);
+      if (isNaN(v) || v < 10) return;
+      if (v >= 54.7) { state = "HIGH"; unitId = b.addr; }
+      else if (v <= 48.0 && state !== "HIGH") { state = "LOW_CRIT"; unitId = b.addr; }
+      else if (v <= 48.4 && state !== "HIGH" && state !== "LOW_CRIT") { state = "LOW_WARN"; unitId = b.addr; }
+      else if (v >= 53.0 && state === "NORMAL") { state = "FULL"; unitId = b.addr; }
+    });
+
+    if (state !== lastPhoneAlarmState) {
+      if (state === "HIGH" || state === "LOW_CRIT" || state === "NORMAL") {
+        isPhoneAlarmMuted = false;
+      }
+      lastPhoneAlarmState = state;
+    }
+
+    if (state === "NORMAL") {
+      banner.classList.add("hidden");
+      return;
+    }
+
+    banner.classList.remove("hidden", "bg-red-950/90", "border-red-500", "bg-amber-950/90", "border-amber-500", "bg-emerald-950/90", "border-emerald-500");
+    const now = Date.now();
+
+    if (state === "HIGH") {
+      banner.classList.add("bg-red-950/90", "border-red-500");
+      txt.textContent = `BAHAYA: Tegangan Tinggi (>= 54.7V) pada Unit #${unitId}!`;
+      if (!isPhoneAlarmMuted && now - lastPhoneBeepTime > 3000) {
+        lastPhoneBeepTime = now;
+        playPhoneBeep(1100, 200, 3);
+      }
+    } else if (state === "LOW_CRIT") {
+      banner.classList.add("bg-red-950/90", "border-red-500");
+      txt.textContent = `BAHAYA: Tegangan Kritis (<= 48.0V) pada Unit #${unitId}!`;
+      if (!isPhoneAlarmMuted && now - lastPhoneBeepTime > 2500) {
+        lastPhoneBeepTime = now;
+        playPhoneBeep(980, 180, 3);
+      }
+    } else if (state === "LOW_WARN") {
+      banner.classList.add("bg-amber-950/90", "border-amber-500");
+      txt.textContent = `PERINGATAN: Tegangan Rendah (<= 48.4V) pada Unit #${unitId}!`;
+      if (!isPhoneAlarmMuted && now - lastPhoneBeepTime > 5000) {
+        lastPhoneBeepTime = now;
+        playPhoneBeep(750, 220, 2);
+      }
+    } else if (state === "FULL") {
+      banner.classList.add("bg-emerald-950/90", "border-emerald-500");
+      txt.textContent = `INFO: Baterai Penuh (>= 53.0V) pada Unit #${unitId}!`;
+      if (!isPhoneAlarmMuted && now - lastPhoneBeepTime > 8000) {
+        lastPhoneBeepTime = now;
+        playPhoneBeep(660, 250, 1);
+      }
+    }
+  }
+
+  function sendRemoteBuzzerCmd(cmdType) {
+    if (cmdType === "TEST_BUZZER") {
+      playPhoneBeep(880, 150, 3);
+    } else if (cmdType === "MUTE_BUZZER") {
+      isPhoneAlarmMuted = !isPhoneAlarmMuted;
+    }
+
+    const loggerTarget = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
+      ? currentActiveLogger
+      : id_logger.split("-");
+    if (!loggerTarget || loggerTarget === "-") return;
+
+    const topic = loggerTarget + "/seting";
+    const payload = JSON.stringify({ cmd: cmdType });
+
+    if (typeof multiMqttClients !== "undefined" && multiMqttClients.length > 0) {
+      multiMqttClients.forEach(c => { if (c && c.connected) c.publish(topic, payload); });
+    } else if (typeof client !== "undefined" && client && client.connected) {
+      client.publish(topic, payload);
+    }
+
+    if (cmdType === "MUTE_BUZZER") {
+      alert(isPhoneAlarmMuted ? "Buzzer ESP8266 & Suara HP DIBISUKAN (Muted)!" : "Suara Alarm DIAKTIFKAN kembali!");
+    }
+  }
+  
   function openModal(loggerId, addr, typeBattery) {
     currentLoggerId = loggerId;
     currentAddr = addr;
@@ -2055,13 +2669,10 @@ function updateModal() {
   function blinkLed(id) {
     const el = document.getElementById(id);
     if (!el) return;
-    
-    el.classList.remove("bg-gray-300");
-    el.classList.add("bg-green-500");
-    
+
+    el.classList.add("active");
     setTimeout(() => {
-      el.classList.remove("bg-green-500");
-      el.classList.add("bg-gray-300");
+      el.classList.remove("active");
     }, 250);
   }
 
@@ -2080,13 +2691,34 @@ function updateModal() {
         const minutes = now.getMinutes().toString().padStart(2, '0');
         const seconds = now.getSeconds().toString().padStart(2, '0');
 
-        const formattedTime = `${dayName}, ${date} ${monthName} ${year} - ${hours}:${minutes}:${seconds}`;
+        const dateStr = `${dayName}, ${date} ${monthName} ${year}`;
+        const timeStr = `${hours}:${minutes}:${seconds}`;
+
         const clockEl = document.getElementById('realtime-clock');
-        if (clockEl) clockEl.textContent = formattedTime;
+        if (clockEl) clockEl.textContent = `${dateStr} - ${timeStr}`;
+
+        const diagDateEl = document.getElementById('diag-clock-date');
+        const diagTimeEl = document.getElementById('diag-clock-time');
+        if (diagDateEl) diagDateEl.textContent = dateStr;
+        if (diagTimeEl) diagTimeEl.textContent = timeStr;
+      // 3. Otomatis tampilkan Bulan Purnama 3D di malam hari (18:00 - 05:59)
+        const currentHour = now.getHours();
+        const isNight = (currentHour >= 18 || currentHour < 6);
+        const bulanEl = document.getElementById('elemenBulan');
+        const matahariEl = document.getElementById('elemenMatahari');
+
+        if (bulanEl) {
+            const isMatahariVisible = matahariEl && !matahariEl.classList.contains('hidden');
+            if (isNight && !isMatahariVisible) {
+                bulanEl.classList.remove('hidden');
+            } else {
+                bulanEl.classList.add('hidden');
+            }
+        }
     }
     updateClock();
     setInterval(updateClock, 1000);
-    }
+  }
 
   window.onload = function() {
     const params = new URLSearchParams(window.location.search);
@@ -2308,7 +2940,7 @@ function updateModal() {
       return false;
     }
 
-    showSettingStatus(null, "⏳ Mengirim perintah ke ESP32...");
+    showSettingStatus(null, "⏳ Mengirim perintah ke ESP8266...");
     return true;
   }
 
@@ -2428,15 +3060,15 @@ function updateModal() {
   .bulatan-aliran {
     position: absolute;
     z-index: 15;
-    width: clamp(22px, 3.0vw, 36px);
-    height: clamp(22px, 3.0vw, 36px);
+    width: clamp(28px, 4.2vw, 44px);
+    height: clamp(28px, 4.2vw, 44px);
     border-radius: 9999px;
     background: radial-gradient(circle at 30% 30%, #3b82f6, #1e3a8a);
     border: 2px solid #93c5fd;
     box-shadow: 0 0 14px rgba(59, 130, 246, 0.95), 0 0 24px rgba(147, 197, 253, 0.7);
     color: #ffffff;
     font-weight: 800;
-    font-size: clamp(9px, 1.05vw, 13px);
+    font-size: clamp(11px, 1.45vw, 16px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2447,8 +3079,8 @@ function updateModal() {
     display: none !important;
   }
 
-  .anim-solar-dc   { animation: gerakDcSolar 2.4s linear infinite; }
-  .anim-dc-beban   { animation: gerakDcBeban 3.2s linear infinite; }
+  .anim-solar-dc   { animation: gerakDcSolar 4.2s linear infinite; }
+  .anim-dc-beban   { animation: gerakDcBeban 4.2s linear infinite; }
   .anim-batt-turun { animation: gerakDcBattTurun 2.0s linear infinite; }
   .anim-batt-naik  { animation: gerakDcBattNaik 2.0s linear infinite; }
 
@@ -2538,6 +3170,43 @@ function updateModal() {
     z-index: 12;
   }
 
+  /* Kotak Penampil Total Arus MPPT (Samoto + Techfine) di Atas Garis Biru Kiri Baterai */
+  .display-arus-mppt {
+    position: absolute;
+    left: 28.0%;
+    top: 86.5%;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #fde047; /* Kuning emas terang agar kontras di atas cahaya garis biru */
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 900;
+    font-size: clamp(12px, 1.55vw, 24px);
+    text-shadow: 0 2px 3px #000000, 0 0 6px #000000, 0 0 12px rgba(0, 0, 0, 1), 0 0 20px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 14;
+  }
+
+  .display-daya-mppt {
+    position: absolute;
+    left: 28.0%;
+    top: 93.0%;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #fde047;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 900;
+    font-size: clamp(12px, 1.55vw, 24px);
+    text-shadow: 0 2px 3px #000000, 0 0 6px #000000, 0 0 12px rgba(0, 0, 0, 1), 0 0 20px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 14;
+  }
+
     .display-daya-baterai {
       position: absolute;
       left: 39.8%;
@@ -2603,6 +3272,124 @@ function updateModal() {
       box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
       color: #4ade80;
     }
+
+    /* === TATA LETAK DIAGRAM PLTS VERTIKAL KHUSUS HP ANDROID & IPHONE === */
+  @media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+    #modalDiagramPlts .ikon-matahari-plts {
+      left: 66.0% !important;
+      top: 10.5% !important;
+      width: 32.0% !important;
+    }
+
+    /* Kolom Utuh Rata-rata Tegangan PV, Arus PV & Daya PV di Samping Kanan Solar Panel */
+    #modalDiagramPlts .display-arus-mppt {
+      left: 65.25% !important;
+      top: 31.0% !important;
+      width: 17.0% !important;
+      transform: translate(-50%, -50%) !important;
+      background: rgba(15, 23, 42, 0.88) !important;
+      border: 1.5px solid rgba(250, 204, 21, 0.75) !important;
+      border-radius: 8px !important;
+      padding: 5px 6px !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75) !important;
+      font-size: 1.8vw !important;
+      line-height: 1.25 !important;
+      text-align: center !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 1px !important;
+    }
+
+    /* Kolom Utuh Output MPPT ke Baterai di Samping Kiri Inverter */
+    #modalDiagramPlts .display-daya-mppt {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 1px !important;
+      left: 13.5% !important;
+      top: 57.5% !important;
+      width: 17.0% !important;
+      transform: translate(-50%, -50%) !important;
+      background: rgba(15, 23, 42, 0.88) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.75) !important;
+      border-radius: 8px !important;
+      padding: 4px 5px !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75) !important;
+      font-size: 1.8vw !important;
+      line-height: 1.25 !important;
+      text-align: center !important;
+    }
+
+    /* Satu Kolom Utuh untuk Tegangan, Arus & Daya di Atas Jalur Beban DC */
+    #modalDiagramPlts .display-info-dc {
+      left: 59.5% !important;
+      right: auto !important;
+      top: 46.5% !important;
+      width: 17.0% !important;
+      height: auto !important;
+      transform: translate(-50%, 0) !important;
+      background: rgba(15, 23, 42, 0.88) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.75) !important;
+      border-radius: 8px !important;
+      padding: 5px 6px !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75) !important;
+      font-size: 1.8vw !important;
+      line-height: 1.25 !important;
+      text-align: center !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 1px !important;
+    }
+
+    /* Sembunyikan kotak daya terpisah di pojok kanan bawah saat tampilan HP */
+    #modalDiagramPlts .display-daya-tv {
+      display: none !important;
+    }
+
+    @keyframes gerakDcSolarMobile {
+      0%   { left: 27.6%; top: 37.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      85%  { left: 27.6%; top: 62.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { left: 27.6%; top: 62.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    }
+
+    @keyframes gerakDcBebanMobile {
+      0%   { left: 36.5%; top: 73.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      10%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      25%  { left: 46.2%; top: 73.0%; opacity: 1; }
+      55%  { left: 46.2%; top: 57.35%; opacity: 1; }
+      85%  { left: 71.75%; top: 57.35%; opacity: 1; }
+      100% { left: 71.75%; top: 65.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    }
+
+    @keyframes gerakDcBattTurunMobile {
+      0%   { left: 27.6%; top: 83.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      20%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      80%  { left: 27.6%; top: 88.2%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { left: 27.6%; top: 88.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    }
+
+    @keyframes gerakDcBattNaikMobile {
+      0%   { left: 27.6%; top: 88.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      20%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      80%  { left: 27.6%; top: 83.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { left: 27.6%; top: 83.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    }
+
+    #modalDiagramPlts .anim-solar-dc   { animation: gerakDcSolarMobile 4.5s linear infinite !important; }
+    #modalDiagramPlts .anim-dc-beban   { animation: gerakDcBebanMobile 5.5s linear infinite !important; }
+    #modalDiagramPlts .anim-batt-turun { animation: gerakDcBattTurunMobile 3.0s linear infinite !important; }
+    #modalDiagramPlts .anim-batt-naik  { animation: gerakDcBattNaikMobile 3.0s linear infinite !important; }
+    #modalDiagramPlts .bulatan-aliran {
+      will-change: left, top, transform, opacity;
+      backface-visibility: hidden;
+    }
+  }
 </style>
 
 <!-- Modal Diagram 3D dengan Animasi Dinamis -->
@@ -2636,8 +3423,35 @@ function updateModal() {
 
     <!-- Kontainer Gambar & Bulatan Bergerak -->
     <div class="relative w-full rounded-xl overflow-hidden bg-black border border-slate-800">
-      <img src="diagram-plts-3d.jpg" alt="Diagram 3D PLTS" class="w-full h-auto block select-none">
-      
+    <img id="imgDiagramPlts" src="diagram-plts-3d.jpg" alt="Diagram 3D PLTS" class="w-full h-auto block select-none">
+    <!-- Penampil Hari, Tanggal, & Jam Real-time di Pojok Kiri Atas Diagram -->
+      <div id="diagram-realtime-clock" class="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 z-20 bg-slate-900/85 border border-sky-400/60 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg shadow-lg pointer-events-none">
+        <div id="diag-clock-date" class="text-[10px] sm:text-xs font-semibold text-sky-300 leading-tight">Memuat tanggal...</div>
+        <div id="diag-clock-time" class="text-xs sm:text-base font-extrabold text-white font-mono tracking-wider leading-tight mt-0.5">00:00:00</div>
+      </div>
+      <!-- Garis Pipa Cabang Neon Biru (Khusus Mobile) -->
+      <svg id="pipaCabangMobile" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10 lg:hidden">
+        <defs>
+          <filter id="neonBlueGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="0.55" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        
+        <g stroke="#38bdf8" stroke-width="0.75" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <!-- 1. Garis ke Kolom Input PV (Kanan Atas) -->
+          <polyline points="45.0,36.2 65.25,36.2 65.25,34.2" />
+          
+          <!-- 2. Garis ke Kolom Output MPPT (Kiri Tengah) -->
+          <polyline points="20.0,64.0 13.5,64.0 13.5,60.8" />
+          
+          <!-- 3. Garis ke Kolom Beban DC (Tengah) -->
+          <polyline points="59.5,57.3 59.5,53.2" />
+        </g>
+      </svg>
       <!-- Matahari 3D Simetris (16 Gerigi Runcing) + 3 Panah Sinar Diagonal -->
         <div id="elemenMatahari" class="ikon-matahari-plts hidden">
          <svg viewBox="-25 -10 245 215" class="w-full h-full overflow-visible" xmlns="http://w3.org">
@@ -2698,6 +3512,52 @@ function updateModal() {
           </svg>
         </div>
 
+      <!-- Bulan Purnama 3D Otomatis Malam Hari (Tepat di Posisi Matahari) -->
+      <div id="elemenBulan" class="ikon-matahari-plts hidden">
+        <svg viewBox="-25 -10 245 215" class="w-full h-full overflow-visible" xmlns="http://w3.org">
+          <defs>
+            <!-- Efek Pendar Cahaya Biru Bulan -->
+            <filter id="fullMoonGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="5.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <!-- Gradasi Permukaan Bola 3D -->
+            <radialGradient id="moonSphereGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="45%" stop-color="#dbeafe" />
+              <stop offset="80%" stop-color="#93c5fd" />
+              <stop offset="100%" stop-color="#3b82f6" />
+            </radialGradient>
+
+            <!-- Gradasi Kawah Bulan 3D -->
+            <radialGradient id="craterGrad" cx="60%" cy="60%" r="60%">
+              <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.15" />
+            </radialGradient>
+          </defs>
+
+          <!-- Lingkaran Bulan & Kawah tepat di titik koordinat Matahari (cx=145, cy=80, r=36) -->
+          <g filter="url(#fullMoonGlow)">
+            <circle cx="145" cy="80" r="36" fill="url(#moonSphereGrad)" stroke="#bae6fd" stroke-width="1.5" />
+            
+            <!-- Tekstur Kawah Bulan 3D -->
+            <circle cx="133" cy="66" r="7.5" fill="url(#craterGrad)" />
+            <circle cx="155" cy="72" r="10" fill="url(#craterGrad)" />
+            <circle cx="140" cy="92" r="8.5" fill="url(#craterGrad)" />
+            <circle cx="126" cy="84" r="4.5" fill="url(#craterGrad)" />
+            <circle cx="159" cy="93" r="5" fill="url(#craterGrad)" />
+            <circle cx="147" cy="58" r="4" fill="url(#craterGrad)" />
+            
+            <!-- Kilau Cahaya Atmosfer Atas Kiri -->
+            <path d="M 119 67 A 31 31 0 0 1 153 50" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.65" />
+          </g>
+        </svg>
+      </div>
+
       <div id="bulatanDcSolar" class="bulatan-aliran anim-solar-dc hidden">DC</div>
       <div id="bulatanDcBaterai" class="bulatan-aliran anim-batt-naik">DC</div>
       <div class="bulatan-aliran anim-dc-beban">DC</div>
@@ -2706,41 +3566,152 @@ function updateModal() {
       <span style="color:#ffffff;">0.00 A</span>
       </div>
       <div id="nilaiDayaBawahTv" class="display-daya-tv">0 W</div>
+      <div id="nilaiArusMppt" class="display-arus-mppt">0.00 A</div>
+      <div id="nilaiDayaMppt" class="display-daya-mppt">0.00 W</div>
     </div>
 
   </div>
 </div>
 
 <script>
+  // Variabel terpisah sesuai nama sensor asli MQTT dari Samoto (14751036) & Techfine (9193904)
+  let voltPvSamoto = 0.0, voltPvTechfine = 0.0;
+  let voltOutSamoto = 0.0, voltOutTechfine = 0.0;
+  let arusOutSamoto = 0.0, arusOutTechfine = 0.0;
+  let dayaOutSamoto = 0.0, dayaOutTechfine = 0.0;
+  let lastMpptUpdate = 0;
+
+  let kwhSamoto = parseFloat(localStorage.getItem('mppt_samoto_kwh')) || 0.0;
+  let kwhTechfine = parseFloat(localStorage.getItem('mppt_techfine_kwh')) || 0.0;
+
+  function hitungDataMpptAkurat() {
+    const elVoltBms = document.getElementById('avg-voltage');
+    const voltBms = parseFloat(elVoltBms ? elVoltBms.textContent : "0") || 0;
+
+    // 1. OUTPUT MPPT KE SISTEM/BATERAI (KOLOM 2 - SAMPING KIRI MPPT)
+    const vOut1 = voltOutSamoto > 10 ? voltOutSamoto : voltBms;
+    const vOut2 = voltOutTechfine > 10 ? voltOutTechfine : voltBms;
+    const avgVoltOutMppt = (voltOutSamoto > 10 && voltOutTechfine > 10)
+      ? ((voltOutSamoto + voltOutTechfine) / 2)
+      : (voltOutSamoto > 10 ? voltOutSamoto : (voltOutTechfine > 10 ? voltOutTechfine : voltBms));
+
+    const iOut1 = parseFloat(arusOutSamoto) || 0;
+    const iOut2 = parseFloat(arusOutTechfine) || 0;
+    const totalArusOutMppt = iOut1 + iOut2;
+
+    // Gunakan sensor 'power' asli jika ada, atau hitung Vbat x Current
+    const wOut1 = dayaOutSamoto > 0 ? dayaOutSamoto : (vOut1 * iOut1);
+    const wOut2 = dayaOutTechfine > 0 ? dayaOutTechfine : (vOut2 * iOut2);
+    const totalDayaOutMppt = wOut1 + wOut2;
+
+    // 2. INPUT PANEL SURYA (KOLOM 1 - PALING ATAS DEKAT PANEL SURYA)
+    const vPv1 = parseFloat(voltPvSamoto) || 0;
+    const vPv2 = parseFloat(voltPvTechfine) || 0;
+    const avgVoltPv = (vPv1 > 0 && vPv2 > 0) ? ((vPv1 + vPv2) / 2) : Math.max(vPv1, vPv2);
+
+    // Efisiensi konversi DC-DC MPPT ~97% (Daya PV sedikit lebih besar dari Daya Output MPPT)
+    const efisiensiMppt = 0.97;
+    const wPv1 = wOut1 > 0 ? (wOut1 / efisiensiMppt) : 0;
+    const wPv2 = wOut2 > 0 ? (wOut2 / efisiensiMppt) : 0;
+    const totalDayaPv = wPv1 + wPv2;
+
+    // Hitung arus masing-masing string PV secara terpisah lalu jumlahkan (I_pv1 + I_pv2)
+    const iPv1 = vPv1 > 10 ? (wPv1 / vPv1) : 0;
+    const iPv2 = vPv2 > 10 ? (wPv2 / vPv2) : 0;
+    const totalArusPv = iPv1 + iPv2;
+
+    return {
+      avgVoltPv,
+      totalArusPv,
+      totalDayaPv,
+      avgVoltOutMppt,
+      totalArusOutMppt,
+      totalDayaOutMppt,
+      voltBms
+    };
+  }
+
+  function perbaruiTampilanArusMppt() {
+  const modalDiag = document.getElementById('modalDiagramPlts');
+  if (!modalDiag || modalDiag.classList.contains('hidden')) return; // Lewati render DOM jika modal tertutup
+
+  const mppt = hitungDataMpptAkurat();
+  const isMobileMode = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
+  const elKolom1Pv = document.getElementById('nilaiArusMppt');
+  const elKolom2Out = document.getElementById('nilaiDayaMppt');
+
+  if (elKolom1Pv) {
+    if (isMobileMode) {
+      elKolom1Pv.innerHTML = `
+        <span style="color:#ffffff;">${mppt.avgVoltPv.toFixed(2)} V</span>
+        <span style="color:#ffffff;">${mppt.totalArusPv.toFixed(2)} A</span>
+        <span style="color:#fde047; border-top:1px solid rgba(250,204,21,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaPv.toFixed(2)} W</span>
+      `;
+    } else {
+      elKolom1Pv.textContent = mppt.totalArusPv.toFixed(2) + " A";
+    }
+  }
+
+  if (elKolom2Out) {
+    if (isMobileMode) {
+      elKolom2Out.innerHTML = `
+        <span style="color:#ffffff;">${mppt.avgVoltOutMppt.toFixed(2)} V</span>
+        <span style="color:#ffffff;">${mppt.totalArusOutMppt.toFixed(2)} A</span>
+        <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaOutMppt.toFixed(2)} W</span>
+      `;
+    } else {
+      elKolom2Out.textContent = mppt.totalDayaOutMppt.toFixed(2) + " W";
+    }
+  }
+}
+
   function perbaruiAnimasiDiagram() {
-    // 1. Ambil langsung data Baterai DC dari Ringkasan Sistem Total
-    const elVoltUtama  = document.getElementById('avg-voltage');
+    const mppt = hitungDataMpptAkurat();
+
     const elArusUtama  = document.getElementById('total-current');
     const elPowerUtama = document.getElementById('total-power');
 
-    const voltDcAsli  = (elVoltUtama && elVoltUtama.textContent.trim() !== "-" && elVoltUtama.textContent.trim() !== "") ? elVoltUtama.textContent.trim() : "0.00 V";
-    const arusDcAsli  = (elArusUtama && elArusUtama.textContent.trim() !== "-" && elArusUtama.textContent.trim() !== "") ? elArusUtama.textContent.trim() : "0.00 A";
-    const dayaDcAsli  = (elPowerUtama && elPowerUtama.textContent.trim() !== "-" && elPowerUtama.textContent.trim() !== "") ? elPowerUtama.textContent.trim() : "0 W";
+    const arusBms  = parseFloat(elArusUtama ? elArusUtama.textContent : "0") || 0;
+    const dayaBms  = parseFloat(elPowerUtama ? elPowerUtama.textContent : "0") || 0;
 
-    // 3. Isi ke 2 kotak Sisi Kanan dengan Data Baterai DC (Menggantikan AT4PW)
-    const elInfoKanan = document.getElementById('nilaiInfoDcBawahTv');
-    const elDayaTv    = document.getElementById('nilaiDayaBawahTv');
+    // 3. BEBAN RUMAH (KOLOM 3 - DI ATAS RUMAH)
+    // Daya Beban = Total Daya Output MPPT - Daya Masuk Baterai (BMS)
+    const dayaBebanAkurat = Math.max(0, mppt.totalDayaOutMppt - dayaBms);
+    const arusBebanAkurat = mppt.voltBms > 10 ? (dayaBebanAkurat / mppt.voltBms) : Math.max(0, mppt.totalArusOutMppt - arusBms);
 
-    if (elInfoKanan) {
-      elInfoKanan.innerHTML = `<span style="color:#ffffff;">${voltDcAsli}</span><span style="color:#ffffff;">${arusDcAsli}</span>`;
+    const elKolom3Beban = document.getElementById('nilaiInfoDcBawahTv');
+    const elDayaTv      = document.getElementById('nilaiDayaBawahTv');
+    const isMobileMode  = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
+
+    if (elKolom3Beban) {
+      if (isMobileMode) {
+        elKolom3Beban.innerHTML = `
+          <span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span>
+          <span style="color:#ffffff;">${arusBebanAkurat.toFixed(2)} A</span>
+          <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${dayaBebanAkurat.toFixed(2)} W</span>
+        `;
+      } else {
+        elKolom3Beban.innerHTML = `<span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span><span style="color:#ffffff;">${arusBebanAkurat.toFixed(2)} A</span>`;
+      }
     }
     if (elDayaTv) {
-      elDayaTv.textContent = dayaDcAsli;
+      elDayaTv.textContent = dayaBebanAkurat.toFixed(1) + " W";
     }
 
-    // 4. Deteksi status Charging, Full, Standby, atau Discharging
-    const nilaiArusAngka = parseFloat(arusDcAsli) || 0;
+    perbaruiTampilanArusMppt();
+
     const elSocUtama     = document.getElementById('avg-soc');
     const nilaiSocAngka  = parseFloat(elSocUtama ? elSocUtama.textContent : "0") || 0;
 
-    const modeCharge     = nilaiArusAngka > 0.1;
-    const modeStandby    = Math.abs(nilaiArusAngka) <= 0.1;
-    const bateraiFull    = nilaiSocAngka >= 99.0; // Dianggap Full jika SOC >= 99%
+    const modeCharge     = arusBms > 0.1;
+    const modeStandby    = Math.abs(arusBms) <= 0.1;
+    const bateraiFull    = nilaiSocAngka >= 99.0;
+
+    const maxVoltPv      = Math.max(voltPvSamoto, voltPvTechfine);
+    const isMpptFresh    = (Date.now() - lastMpptUpdate) < 30000;
+    const adaSinarPv     = isMpptFresh && (maxVoltPv > 35.0);
+
+    const tampilkanMatahari = modeCharge || (modeStandby && bateraiFull) || adaSinarPv;
 
     const elMatahari = document.getElementById('elemenMatahari');
     const elDcSolar  = document.getElementById('bulatanDcSolar');
@@ -2748,81 +3719,90 @@ function updateModal() {
     const elBadge    = document.getElementById('badgeStatusDiagram');
     const elSub      = document.getElementById('subjudulDiagram');
 
-    if (modeCharge) {
-      // Kondisi CHARGING: Matahari & DC Solar MUNCUL, DC Baterai turun
+    if (tampilkanMatahari) {
       elMatahari.classList.remove('hidden');
       elDcSolar.classList.remove('hidden');
-      
+    } else {
+      elMatahari.classList.add('hidden');
+      elDcSolar.classList.add('hidden');
+    }
+
+    if (modeCharge) {
       elDcBatt.classList.remove('hidden', 'anim-batt-naik');
       elDcBatt.classList.add('anim-batt-turun');
 
       elBadge.textContent = "🟢 CHARGING";
       elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-semibold";
-      elSub.textContent = "Panel surya aktif mengisi baterai (DC turun) & menyuplai beban.";
-    } else if (modeStandby && bateraiFull) {
-      // Kondisi FULL (Standby & SOC >= 99%): Matahari & DC Solar TETAP MUNCUL menyuplai beban
-      elMatahari.classList.remove('hidden');
-      elDcSolar.classList.remove('hidden');
-
-      elDcBatt.classList.add('hidden');
-      elDcBatt.classList.remove('anim-batt-naik', 'anim-batt-turun');
-
-      elBadge.textContent = "🔵 FULL / STANDBY";
-      elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold";
-      elSub.textContent = "Baterai penuh (Standby). Panel surya langsung menyuplai beban.";
+      elSub.textContent = `MPPT mengisi baterai (${dayaBms.toFixed(0)} W) & menyuplai beban (${dayaBebanAkurat.toFixed(0)} W).`;
     } else if (modeStandby) {
-      // Kondisi STANDBY Biasa (SOC < 99%): Matahari & DC Solar DISEMBUNYIKAN
-      elMatahari.classList.add('hidden');   // <-- Pastikan .add('hidden')
-      elDcSolar.classList.add('hidden');    // <-- Pastikan .add('hidden')
-
       elDcBatt.classList.add('hidden');
       elDcBatt.classList.remove('anim-batt-naik', 'anim-batt-turun');
 
-      elBadge.textContent = "🔵 STANDBY";
-      elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold";
-      elSub.textContent = "Sistem dalam kondisi Standby (tidak ada pengisian/beban baterai).";
+      if (bateraiFull || adaSinarPv) {
+        elBadge.textContent = "🔵 FULL / STANDBY";
+        elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold";
+        elSub.textContent = "Baterai penuh / Standby. MPPT langsung menyuplai beban.";
+      } else {
+        elBadge.textContent = "🔵 STANDBY";
+        elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold";
+        elSub.textContent = "Sistem dalam kondisi Standby (tidak ada pengisian/beban baterai).";
+      }
     } else {
-      // Kondisi DISCHARGING: Matahari & DC Solar DISEMBUNYIKAN, DC Baterai naik
-      elMatahari.classList.add('hidden');   // <-- Pastikan .add('hidden')
-      elDcSolar.classList.add('hidden');    // <-- Pastikan .add('hidden')
-
       elDcBatt.classList.remove('hidden', 'anim-batt-turun');
       elDcBatt.classList.add('anim-batt-naik');
 
       elBadge.textContent = "🟠 DISCHARGING";
       elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-semibold";
-      elSub.textContent = "Baterai menyuplai daya ke inverter (DC naik).";
+      elSub.textContent = adaSinarPv
+        ? `MPPT (${mppt.totalDayaOutMppt.toFixed(0)} W) & baterai (${Math.abs(dayaBms).toFixed(0)} W) menyuplai beban.`
+        : `Baterai menyuplai daya ke beban (${dayaBebanAkurat.toFixed(0)} W).`;
+    }
+  }
+
+  function terapkanGambarDiagramPerangkat() {
+    const imgEl = document.getElementById('imgDiagramPlts');
+    if (!imgEl) return;
+
+    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
+    const targetSrc = isMobileDevice ? 'diagram-plts-mobile.jpg?v=2' : 'diagram-plts-3d.jpg';
+
+    if (!imgEl.src.includes(targetSrc)) {
+      imgEl.src = targetSrc;
     }
   }
 
   function bukaModalDiagram() {
+    terapkanGambarDiagramPerangkat();
     perbaruiAnimasiDiagram();
     document.getElementById('modalDiagramPlts').classList.remove('hidden');
+
+    const defVid = document.getElementById('default-bg-vid');
+    const custVid = document.getElementById('custom-bg-vid');
+    if (defVid && defVid.style.display !== 'none') defVid.pause();
+    if (custVid && custVid.style.display !== 'none') custVid.pause();
   }
 
   function tutupModalDiagram() {
     document.getElementById('modalDiagramPlts').classList.add('hidden');
+
+    const defVid = document.getElementById('default-bg-vid');
+    const custVid = document.getElementById('custom-bg-vid');
+    if (defVid && defVid.style.display !== 'none') defVid.play().catch(() => {});
+    if (custVid && custVid.style.display !== 'none') custVid.play().catch(() => {});
   }
 
   setInterval(() => {
-    const modal = document.getElementById('modalDiagramPlts');
-    if (modal && !modal.classList.contains('hidden')) {
+    const modalDiag = document.getElementById('modalDiagramPlts');
+    if (modalDiag && !modalDiag.classList.contains('hidden')) {
       perbaruiAnimasiDiagram();
     }
-  }, 150);
-
-  let lastChargeCalcTime = Date.now();
-
-  // Variabel penyimpan energi harian (kWh) dari masing-masing MPPT
-  let kwhSamoto = parseFloat(localStorage.getItem('mppt_samoto_kwh')) || 0.0;     // ID: 14751036
-  let kwhTechfine = parseFloat(localStorage.getItem('mppt_techfine_kwh')) || 0.0; // ID: 9193904
+  }, 1000);
 
   function updateProduksiChargeKwh() {
     const now = new Date();
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const savedDate = localStorage.getItem('plts_charge_date');
 
-    // Reset otomatis jika berganti hari (melewati jam 00:00)
     if (savedDate !== todayKey) {
       kwhSamoto = 0;
       kwhTechfine = 0;
@@ -2838,7 +3818,7 @@ function updateModal() {
     }
   }
 
-  // Jalankan koneksi MQTT untuk mengambil data kWh dari MPPT Samoto & Techfine
+  // Listener MQTT Presisi sesuai nama topik asli Samoto (14751036) & Techfine (9193904)
   (function initMpptEnergyMerge() {
     const mpptClientId = "WebRezky_MPPT_Merge_" + Math.random().toString(16).substring(2, 8);
     const mpptClient = mqtt.connect("wss://public:public@public.cloud.shiftr.io", {
@@ -2853,151 +3833,348 @@ function updateModal() {
     });
 
     mpptClient.on("message", (topic, payload) => {
-      const val = parseFloat(payload.toString().trim());
+      const rawStr = payload.toString().trim();
+      const isSamoto = topic.startsWith("14751036/");
+      const isTechfine = topic.startsWith("9193904/");
+      if (!isSamoto && !isTechfine) return;
+
+      // Ambil nama sensor di segmen terakhir topik (misal: vpv, pv, vbat, current, power, daye)
+      const sensorKey = topic.split('/').pop().toLowerCase();
+      const val = parseFloat(rawStr);
       if (isNaN(val)) return;
 
-      const lowerTopic = topic.toLowerCase();
-      const isEnergyTopic = lowerTopic.includes("kwh") || 
-                            lowerTopic.includes("day") || 
-                            lowerTopic.includes("energy") || 
-                            lowerTopic.includes("e_day") || 
-                            lowerTopic.includes("total_e");
-
-      if (!isEnergyTopic) return;
-
-      if (topic.startsWith("14751036/")) {
-        kwhSamoto = val;
-        localStorage.setItem('mppt_samoto_kwh', val.toString());
+      // 1. Produksi Energi Harian ('daye' pada Samoto & Techfine)
+      if (sensorKey === "daye" || sensorKey === "kwh" || sensorKey === "e_day") {
+        if (isSamoto) { kwhSamoto = val; localStorage.setItem('mppt_samoto_kwh', val.toString()); }
+        else { kwhTechfine = val; localStorage.setItem('mppt_techfine_kwh', val.toString()); }
         updateProduksiChargeKwh();
-      } else if (topic.startsWith("9193904/")) {
-        kwhTechfine = val;
-        localStorage.setItem('mppt_techfine_kwh', val.toString());
-        updateProduksiChargeKwh();
+      }
+      // 2. Tegangan Panel Surya ('vpv' pada Samoto, 'pv' atau 'vpv' pada Techfine)
+      else if (sensorKey === "vpv" || sensorKey === "pv") {
+        lastMpptUpdate = Date.now();
+        if (isSamoto) voltPvSamoto = val;
+        else voltPvTechfine = val;
+      }
+      // 3. Tegangan Output Baterai di Layar MPPT ('vbat' pada Samoto & Techfine -> 50.60 V)
+      else if (sensorKey === "vbat" || sensorKey === "bat") {
+        if (isSamoto) voltOutSamoto = val;
+        else voltOutTechfine = val;
+      }
+      // 4. Arus Output MPPT ('current' pada Samoto & Techfine)
+      else if (sensorKey === "current" || sensorKey === "curr") {
+        if (isSamoto) arusOutSamoto = val;
+        else arusOutTechfine = val;
+      }
+      // 5. Daya Output MPPT ('power' pada Samoto & Techfine)
+      else if (sensorKey === "power" || sensorKey === "daya") {
+        if (isSamoto) dayaOutSamoto = val;
+        else dayaOutTechfine = val;
       }
     });
   })();
 
-  // Perbarui tampilan setiap 1 detik
   setInterval(updateProduksiChargeKwh, 1000);
 </script>
 
 <script>
   let currentViewMode = localStorage.getItem('bms_view_mode') || 'card';
 
-    function setBatteryViewMode(mode) {
+  function setBatteryViewMode(mode) {
     currentViewMode = mode;
     localStorage.setItem('bms_view_mode', mode);
+    if (window.innerWidth <= 1023) {
+      const defVid = document.getElementById('default-bg-vid');
+      const custVid = document.getElementById('custom-bg-vid');
+      if (mode === 'card2' || mode === 'table') {
+        if (defVid && !defVid.paused) defVid.pause();
+        if (custVid && !custVid.paused) custVid.pause();
+      } else {
+        if (defVid && defVid.style.display !== 'none') defVid.play().catch(() => {});
+        if (custVid && custVid.style.display !== 'none') custVid.play().catch(() => {});
+      }
+    }
 
     const cardContainer = document.getElementById('batteryGrid');
+    const card2Container = document.getElementById('batteryCard2Grid');
     const tableContainer = document.getElementById('batteryTableContainer');
     const btnTable = document.getElementById('btnViewTable');
     const btnCard = document.getElementById('btnViewCard');
+    const btnCard2 = document.getElementById('btnViewCard2');
+
+    [btnTable, btnCard, btnCard2].forEach(b => {
+      if (b) { b.classList.remove('bg-gray-700', 'text-white', 'shadow'); b.classList.add('text-gray-400'); }
+    });
+    if (cardContainer) cardContainer.classList.add('hidden');
+    if (card2Container) card2Container.classList.add('hidden');
+    if (tableContainer) tableContainer.classList.add('hidden');
+
+    const hasData = typeof batteries !== 'undefined' && batteries.length > 0;
 
     if (mode === 'table') {
-      if (cardContainer) cardContainer.classList.add('hidden');
-      if (tableContainer && typeof batteries !== 'undefined' && batteries.length > 0) {
-        tableContainer.classList.remove('hidden');
-      }
-
-      btnTable.classList.add('bg-gray-700', 'text-white', 'shadow');
-      btnTable.classList.remove('text-gray-400');
-
-      btnCard.classList.remove('bg-gray-700', 'text-white', 'shadow');
-      btnCard.classList.add('text-gray-400');
+      if (tableContainer && hasData) tableContainer.classList.remove('hidden');
+      if (btnTable) { btnTable.classList.add('bg-gray-700', 'text-white', 'shadow'); btnTable.classList.remove('text-gray-400'); }
       renderBatteryTable();
+    } else if (mode === 'card2') {
+      if (card2Container && hasData) card2Container.classList.remove('hidden');
+      if (btnCard2) { btnCard2.classList.add('bg-gray-700', 'text-white', 'shadow'); btnCard2.classList.remove('text-gray-400'); }
+      renderBatteryCard2();
     } else {
-      if (tableContainer) tableContainer.classList.add('hidden');
-      if (cardContainer && typeof batteries !== 'undefined' && batteries.length > 0) {
+      if (cardContainer && hasData) {
         cardContainer.classList.remove('hidden');
+        if (typeof reRenderAllCards === 'function') {
+          reRenderAllCards();
+          document.querySelectorAll('#batteryGrid .battery-card').forEach(el => el.classList.remove('hidden'));
+        }
       }
-
-      btnCard.classList.add('bg-gray-700', 'text-white', 'shadow');
-      btnCard.classList.remove('text-gray-400');
-
-      btnTable.classList.remove('bg-gray-700', 'text-white', 'shadow');
-      btnTable.classList.add('text-gray-400');
+      if (btnCard) { btnCard.classList.add('bg-gray-700', 'text-white', 'shadow'); btnCard.classList.remove('text-gray-400'); }
     }
   }
 
-  function renderBatteryTable() {
+    function reorderCard2AndTable() {
+    const c2Grid = document.getElementById('batteryCard2Grid');
     const tbody = document.getElementById('batteryTableBody');
-    if (!tbody || typeof batteries === 'undefined') return;
-    tbody.innerHTML = '';
+    const sorted = [...batteries].sort((a, b) => Number(a.addr) - Number(b.addr));
 
-    const sortedList = Object.values(batteries).sort((a, b) => Number(a.addr) - Number(b.addr));
+    if (c2Grid) {
+      sorted.forEach(b => {
+        const el = document.getElementById(`c2-card-${b.loggerId}-${b.typeBattery}-${b.addr}`);
+        if (el) c2Grid.appendChild(el);
+      });
+    }
+    if (tbody) {
+      sorted.forEach(b => {
+        const el = document.getElementById(`tbl-row-${b.loggerId}-${b.typeBattery}-${b.addr}`);
+        if (el) tbody.appendChild(el);
+      });
+    }
+  }
 
-    sortedList.forEach(batt => {
-      const socVal = parseFloat(batt.soc) || 0;
-      const socColor = socVal > 50 ? 'text-emerald-400' : (socVal > 20 ? 'text-amber-400' : 'text-red-400');
-      const powerVal = (parseFloat(batt.voltage) * parseFloat(batt.current)).toFixed(1);
+function updateSingleCard2(batt) {
+  const container = document.getElementById('batteryCard2Grid');
+  if (!container) return;
 
-    const tr = document.createElement('tr');
+  const uid = `${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
+  const cardElId = `c2-card-${uid}`;
+  let card = document.getElementById(cardElId);
+
+  if (!card) {
+    let cellsHtml = '';
+    for (let i = 0; i < 15; i++) {
+      cellsHtml += [
+        '<div class="card2-cell-col">',
+        `<div class="card2-cell-bar-wrap"><div id="c2-cbar-${uid}-${i}" class="card2-cell-bar-fill" style="transform:scaleY(0);"></div></div>`,
+        `<div class="card2-cell-label">C${i + 1}</div>`,
+        `<div id="c2-cvolt-${uid}-${i}" class="card2-cell-volt">-.---</div>`,
+        '</div>'
+      ].join('');
+    }
+
+    card = document.createElement('div');
+    card.id = cardElId;
+    card.className = 'card2-box shadow-lg';
+    card.onclick = () => { if (typeof openModal === 'function') openModal(batt.loggerId, batt.addr, batt.typeBattery); };
+    card.innerHTML = [
+      '<div class="flex items-center justify-between mb-2 lg:mb-3">',
+      '<div class="flex items-center gap-2">',
+      `<div class="led" id="led-card2-${uid}" style="margin-left:0;"></div>`,
+      `<span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>`,
+      '</div>',
+      `<span id="c2-cycles-${uid}" class="card2-header-cycles text-[11px] text-gray-400">Cycles: 0</span>`,
+      '</div>',
+      `<div id="c2-pill-${uid}" class="card2-status-pill">`,
+      `<div id="c2-status-box-${uid}" class="card2-status-label flex items-center gap-1.5 font-bold text-xs shrink-0">`,
+      `<i class="fas fa-bolt"></i><span id="c2-status-txt-${uid}">Standby</span>`,
+      '</div>',
+      '<div class="card2-flow-track"><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span><span class="card2-flow-dot"></span></div>',
+      '<div class="card2-status-metrics flex items-center gap-2 text-xs font-bold text-white shrink-0">',
+      `<span id="c2-curr-${uid}">0.0 A</span><span class="text-gray-600">|</span><span id="c2-pow-${uid}">0 W</span>`,
+      '</div>',
+      '</div>',
+      '<div class="flex items-center gap-2.5 lg:gap-4 mb-2.5 lg:mb-3.5">',
+      '<div class="card2-dial">',
+      `<div id="c2-ring-${uid}" class="card2-dial-ring"></div>`,
+      `<div class="card2-dial-inner"><span id="c2-soc-box-${uid}" class="card2-dial-text text-base font-extrabold"><span id="c2-soc-${uid}">0</span><span class="card2-dial-pct text-[10px]">%</span></span></div>`,
+      '</div>',
+      '<div class="card2-metrics-box">',
+      `<div id="c2-hbatt-wrap-${uid}" class="card2-hbatt-wrap" title="Voltage">`,
+      '<div class="card2-hbatt-body">',
+      `<div id="c2-hfill-${uid}" class="card2-hbatt-fill" style="width:0%;"></div>`,
+      `<div id="c2-volt-${uid}" class="card2-hbatt-text">0.0 V</div>`,
+      '</div>',
+      '<div class="card2-hbatt-cap"></div>',
+      '</div>',
+      '<i class="fas fa-chevron-right text-gray-500 text-xs lg:text-base shrink-0"></i>',
+      '</div>',
+      '</div>',
+      '<div class="card2-temp-row">',
+      `<div class="card2-temp-chip"><span class="text-gray-400">Energi:</span><span id="c2-t1-${uid}" class="font-bold text-white">0.00kWh</span></div>`,
+      `<div class="card2-temp-chip"><span class="text-gray-400">Waktu:</span><span id="c2-t2-${uid}" class="font-bold text-white">--</span></div>`,
+      `<div class="card2-temp-chip"><span class="text-gray-400">Suhu:</span><span id="c2-t3-${uid}" class="font-bold text-white">--°C</span></div>`,
+      '</div>',
+      '<div>',
+      `<div class="card2-cells-header flex items-center justify-between"><span class="text-xs font-bold text-white">Cell Voltages</span><span id="c2-diff-${uid}" class="text-xs font-semibold text-gray-300">Δ 0 mV</span></div>`,
+      `<div class="card2-cells-grid">${cellsHtml}</div>`,
+      '</div>'
+    ].join('');
+    container.appendChild(card);
+    reorderCard2AndTable();
+  }
+
+  const socVal = Math.min(100, Math.max(0, parseFloat(batt.soc) || 0));
+  const currVal = parseFloat(batt.current) || 0;
+  const voltVal = parseFloat(batt.voltage) || 0;
+  const powerVal = (voltVal * currVal).toFixed(0);
+  const isCharging = currVal > 0.1;
+  const isDischarging = currVal < -0.1;
+
+  const statusText = isCharging ? 'Charging' : (isDischarging ? 'Discharging' : 'Standby');
+  const statusColor = isCharging ? '#10b981' : (isDischarging ? '#f97316' : '#9ca3af');
+  const ringColor = isCharging ? '#10b981' : (isDischarging ? '#f97316' : '#38bdf8');
+
+  document.getElementById(`c2-cycles-${uid}`).textContent = `Cycles: ${batt.cycles || 0}`;
+  document.getElementById(`c2-pill-${uid}`).className = `card2-status-pill ${isCharging ? '' : (isDischarging ? 'is-discharging' : 'is-standby')}`;
+  document.getElementById(`c2-status-box-${uid}`).style.color = statusColor;
+  document.getElementById(`c2-status-txt-${uid}`).textContent = statusText;
+  document.getElementById(`c2-curr-${uid}`).textContent = `${currVal.toFixed(1)} A`;
+  document.getElementById(`c2-pow-${uid}`).textContent = `${powerVal} W`;
+
+  document.getElementById(`c2-ring-${uid}`).style.background = `conic-gradient(${ringColor} ${socVal}%, #272a30 ${socVal}%)`;
+  document.getElementById(`c2-soc-box-${uid}`).style.color = ringColor;
+  document.getElementById(`c2-soc-${uid}`).textContent = Math.round(socVal);
+
+  const hfillEl = document.getElementById(`c2-hfill-${uid}`);
+  hfillEl.style.width = `${socVal}%`;
+  hfillEl.style.background = isCharging
+    ? 'linear-gradient(180deg, #6ee7b7 0%, #10b981 48%, #047857 100%)'
+    : isDischarging
+      ? 'linear-gradient(180deg, #fdba74 0%, #f97316 48%, #9a3412 100%)'
+      : 'linear-gradient(180deg, #7dd3fc 0%, #0284c7 48%, #0369a1 100%)';
+
+  document.getElementById(`c2-volt-${uid}`).textContent = `${voltVal.toFixed(1)} V`;
+
+  const remAh = parseFloat(batt.remaining) || 0;
+  const fullAh = parseFloat(batt.capacity) || 100;
+  const sisaKwh = (remAh * 48) / 1000;
+  const fullKwh = (fullAh * 48) / 1000;
+  const absWatt = Math.abs(voltVal * currVal);
+
+  let sisaWaktuStr = '--';
+  if (absWatt > 5) {
+    const targetKwh = isCharging ? Math.max(0, fullKwh - sisaKwh) : sisaKwh;
+    const totalMenit = Math.round((targetKwh / (absWatt / 1000)) * 60);
+    const jam = Math.floor(totalMenit / 60);
+    const menit = totalMenit % 60;
+    sisaWaktuStr = jam > 0 ? `${jam}j ${menit}m` : `${menit}m`;
+  }
+
+  const t3 = (batt.cell_temps && batt.cell_temps[0] !== undefined) ? batt.cell_temps[0] : (batt.min_temp ?? '--');
+  document.getElementById(`c2-t1-${uid}`).textContent = `${sisaKwh.toFixed(2)}kWh`;
+  document.getElementById(`c2-t2-${uid}`).textContent = sisaWaktuStr;
+  document.getElementById(`c2-t3-${uid}`).textContent = `${t3}°C`;
+  document.getElementById(`c2-diff-${uid}`).textContent = `Δ ${batt.cell_vdif || 0} mV`;
+
+  const cellList = Array.isArray(batt.cells) ? batt.cells : [];
+  for (let i = 0; i < 15; i++) {
+    const cv = cellList[i] !== undefined ? parseFloat(cellList[i]) : 0;
+    const ratio = cv > 0 ? Math.min(1, Math.max(0.12, (cv - 2.80) / (3.65 - 2.80))) : 0;
+    const barEl = document.getElementById(`c2-cbar-${uid}-${i}`);
+    const voltEl = document.getElementById(`c2-cvolt-${uid}-${i}`);
+    const newScale = `scaleY(${ratio.toFixed(2)})`;
+    const newVoltText = cv > 0 ? cv.toFixed(3) : '-.---';
+    if (barEl && barEl.style.transform !== newScale) barEl.style.transform = newScale;
+    if (voltEl && voltEl.textContent !== newVoltText) voltEl.textContent = newVoltText;
+  }
+}
+
+function renderBatteryCard2() {
+  const container = document.getElementById('batteryCard2Grid');
+  if (!container || typeof batteries === 'undefined') return;
+  const validIds = new Set(batteries.map(b => `c2-card-${b.loggerId}-${b.typeBattery}-${b.addr}`));
+  Array.from(container.children).forEach(child => { if (!validIds.has(child.id)) child.remove(); });
+  batteries.forEach(batt => updateSingleCard2(batt));
+}
+
+function updateSingleTableRow(batt) {
+  const tbody = document.getElementById('batteryTableBody');
+  if (!tbody) return;
+
+  if (!tbody.dataset.clickReady) {
+    tbody.dataset.clickReady = 'true';
+    tbody.addEventListener('click', (e) => {
+      const row = e.target.closest('tr');
+      if (row && row.dataset.addr && typeof openModal === 'function') {
+        openModal(row.dataset.loggerId, Number(row.dataset.addr), row.dataset.typeBattery);
+      }
+    });
+  }
+
+  const uid = `${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
+  const rowElId = `tbl-row-${uid}`;
+  let tr = document.getElementById(rowElId);
+
+  if (!tr) {
+    tr = document.createElement('tr');
+    tr.id = rowElId;
     tr.className = 'hover:bg-white/10 active:bg-white/15 cursor-pointer transition select-none';
     tr.dataset.loggerId = batt.loggerId;
     tr.dataset.typeBattery = batt.typeBattery;
     tr.dataset.addr = String(batt.addr);
-
-    const tbodyEl = document.getElementById('batteryTableBody');
-    if (tbodyEl && !tbodyEl.dataset.clickReady) {
-      tbodyEl.dataset.clickReady = 'true';
-      tbodyEl.addEventListener('click', (e) => {
-        const row = e.target.closest('tr');
-        if (row && row.dataset.addr && typeof openModal === 'function') {
-          openModal(row.dataset.loggerId, Number(row.dataset.addr), row.dataset.typeBattery);
-        }
-      });
-    }
-
-      tr.innerHTML = `
-        <td class="py-3 px-3 whitespace-nowrap">
-          <div class="flex flex-col items-start gap-1.5">
-            <!-- 1. Paling Atas: Ikon Baterai Horizontal 3D + Nilai SOC -->
-            <div class="flex flex-row-reverse items-center shrink-0">
-              <!-- Kutub Positif 3D di Kanan -->
-              <div class="w-1.5 h-3.5 rounded-r-sm bg-gradient-to-b from-gray-200 via-gray-400 to-gray-600 shadow-sm border-y border-r border-gray-300/60"></div>
-              
-              <!-- Bodi Baterai 3D -->
-              <div id="tbl-batt-icon-${batt.addr}" class="relative w-[132px] h-7 rounded-md bg-gradient-to-b from-gray-800 via-gray-900 to-black border border-gray-600/80 p-0.5 overflow-hidden transition-all duration-200 ${(window.battLastBlink && (Date.now() - window.battLastBlink[batt.addr] < 320)) ? 'batt-icon-pulse-green' : 'shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),0_2px_5px_rgba(0,0,0,0.5)]'}">
-                <!-- Bar Isi 3D Otomatis Sesuai Persen SOC (Sama dengan Mode Card) -->
-                <div class="h-full rounded-[4px] transition-all duration-500" style="width: ${Math.max(0, Math.min(100, socVal))}%; ${
-                  socVal > 70
-                    ? 'background: linear-gradient(180deg, #6ee7b7 0%, #10b981 50%, #065f46 100%); box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);'
-                    : socVal > 30
-                    ? 'background: linear-gradient(180deg, #fde047 0%, #eab308 50%, #a16207 100%); box-shadow: 0 0 8px rgba(234, 179, 8, 0.7);'
-                    : 'background: linear-gradient(180deg, #fca5a5 0%, #ef4444 50%, #991b1b 100%); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);'
-                }"></div>
-
-                <!-- Efek Kilau Kaca 3D Bagian Atas -->
-                <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></div>
-
-                <!-- Angka Nilai SOC di Tengah Baterai -->
-                <div class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] tracking-wide">
-                  ${parseFloat(batt.soc || 0).toFixed(1)}
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. Tengah: Nama Unit (HUAWEI #214) di Bawah Ikon Baterai -->
-            <div class="font-bold text-white text-xs sm:text-sm leading-tight">${batt.typeBattery} B1 2025 <span class="text-[11px] font-normal text-gray-300">#${batt.addr}</span></div>
-
-            <!-- 3. Paling Bawah: Info Diff & Cycles di Bawah Nama Unit -->
-            <div class="text-[11px] text-gray-400 leading-tight">Diff: ${batt.cell_vdif} mV · Cycles: ${batt.cycles || '--'}</div>
-          </div>
-        </td>
-        <td class="py-3 px-3 whitespace-nowrap"><span class="digital-3d-val neon-cyan-3d">${batt.voltage}<span class="digital-3d-unit">V</span></span></td>
-        <td class="py-3 px-3 whitespace-nowrap"><span class="digital-3d-val neon-green-3d">${batt.current}<span class="digital-3d-unit">A</span></span></td>
-        <td class="py-3 px-3 whitespace-nowrap"><span class="digital-3d-val neon-amber-3d">${powerVal}<span class="digital-3d-unit">W</span></span></td>
-        <td class="py-3 px-3 whitespace-nowrap"><span class="digital-3d-val neon-orange-3d">${(batt.temp || '--').replace(/°C/g, '<span class="digital-3d-unit">°C</span>')}</span></td>
-      `;
-      tbody.appendChild(tr);
-    });
+    tr.innerHTML = [
+      `<td class="py-3 px-3 whitespace-nowrap"><div class="flex flex-col items-start gap-1.5">`,
+      `<div class="flex flex-row-reverse items-center shrink-0">`,
+      `<div class="w-1.5 h-3.5 rounded-r-sm bg-gradient-to-b from-gray-200 via-gray-400 to-gray-600 shadow-sm border-y border-r border-gray-300/60"></div>`,
+      `<div id="tbl-batt-icon-${batt.addr}" class="relative w-[132px] h-7 rounded-md bg-gradient-to-b from-gray-800 via-gray-900 to-black border border-gray-600/80 p-0.5 overflow-hidden transition-all duration-200">`,
+      `<div id="tbl-soc-bar-${uid}" class="h-full rounded-[4px] transition-all duration-500" style="width:0%;"></div>`,
+      `<div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></div>`,
+      `<div id="tbl-soc-txt-${uid}" class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] tracking-wide">0.0</div>`,
+      `</div></div>`,
+      `<div class="font-bold text-white text-xs sm:text-sm leading-tight">${batt.typeBattery} B1 2025 <span class="text-[11px] font-normal text-gray-300">#${batt.addr}</span></div>`,
+      `<div id="tbl-meta-${uid}" class="text-[11px] text-gray-400 leading-tight">Diff: 0 mV · Cycles: --</div>`,
+      `</div></td>`,
+      `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-volt-${uid}" class="digital-3d-val neon-cyan-3d">0.00<span class="digital-3d-unit">V</span></span></td>`,
+      `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-curr-${uid}" class="digital-3d-val neon-green-3d">0.00<span class="digital-3d-unit">A</span></span></td>`,
+      `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-pow-${uid}" class="digital-3d-val neon-amber-3d">0.0<span class="digital-3d-unit">W</span></span></td>`,
+      `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-temp-${uid}" class="digital-3d-val neon-orange-3d">--</span></td>`
+    ].join('');
+    tbody.appendChild(tr);
+    reorderCard2AndTable();
   }
 
-  setInterval(() => {
-    if (currentViewMode === 'table' && typeof batteries !== 'undefined' && batteries.length > 0) {
-      renderBatteryTable();
-    }
-  }, 1500);
+  const socVal = parseFloat(batt.soc) || 0;
+  const powerVal = (parseFloat(batt.voltage) * parseFloat(batt.current)).toFixed(1);
+  const barEl = document.getElementById(`tbl-soc-bar-${uid}`);
+  barEl.style.width = `${Math.max(0, Math.min(100, socVal))}%`;
+
+  if (socVal > 70) {
+    barEl.style.background = 'linear-gradient(180deg, #6ee7b7 0%, #10b981 50%, #065f46 100%)';
+  } else if (socVal > 30) {
+    barEl.style.background = 'linear-gradient(180deg, #fde047 0%, #eab308 50%, #a16207 100%)';
+  } else {
+    barEl.style.background = 'linear-gradient(180deg, #fca5a5 0%, #ef4444 50%, #991b1b 100%)';
+  }
+
+  document.getElementById(`tbl-soc-txt-${uid}`).textContent = socVal.toFixed(1);
+  document.getElementById(`tbl-meta-${uid}`).textContent = `Diff: ${batt.cell_vdif} mV · Cycles: ${batt.cycles || '--'}`;
+  document.getElementById(`tbl-volt-${uid}`).innerHTML = `${batt.voltage}<span class="digital-3d-unit">V</span>`;
+  document.getElementById(`tbl-curr-${uid}`).innerHTML = `${batt.current}<span class="digital-3d-unit">A</span>`;
+  document.getElementById(`tbl-pow-${uid}`).innerHTML = `${powerVal}<span class="digital-3d-unit">W</span>`;
+  document.getElementById(`tbl-temp-${uid}`).innerHTML = (batt.temp || '--').replace(/°C/g, '<span class="digital-3d-unit">°C</span>');
+}
+
+function renderBatteryTable() {
+  const tbody = document.getElementById('batteryTableBody');
+  if (!tbody || typeof batteries === 'undefined') return;
+  const validRowIds = new Set(batteries.map(b => `tbl-row-${b.loggerId}-${b.typeBattery}-${b.addr}`));
+  Array.from(tbody.children).forEach(child => { if (!validRowIds.has(child.id)) child.remove(); });
+  batteries.forEach(batt => updateSingleTableRow(batt));
+}
+
+const origSetBatteryViewMode = setBatteryViewMode;
+  setBatteryViewMode = function(mode) {
+    origSetBatteryViewMode(mode);
+    if (mode === 'table' && typeof renderBatteryTable === 'function') renderBatteryTable();
+    if (mode === 'card2' && typeof renderBatteryCard2 === 'function') renderBatteryCard2();
+  };
 
   // Jalankan mode awal
   setBatteryViewMode(currentViewMode);
@@ -3182,17 +4359,37 @@ function updateModal() {
     window.location.href = window.location.pathname + "?id=" + encodeURIComponent(newId);
   }
 
+    let activeServerIndex = 0;
+  let failoverTimer = null;
+  let dataWatchdogTimer = null;
+  let hasReceivedLoggerData = false;
+
   function renderServerModalList() {
     let onlineCount = 0;
     let html = "";
-    FOUR_SERVERS.forEach(srv => {
+    FOUR_SERVERS.forEach((srv, idx) => {
       const isOnline = serverOnlineMap[srv.id];
+      const isCurrentTarget = (idx === activeServerIndex);
       if (isOnline) onlineCount++;
+
+      let statusLabel = "Standby (Klik untuk pindah)";
+      let statusColor = "#94a3b8";
+      if (isOnline && hasReceivedLoggerData) {
+        statusLabel = "Online (Data Aktif)";
+        statusColor = "#00e676";
+      } else if (isOnline) {
+        statusLabel = "Online (Menunggu Data...)";
+        statusColor = "#38bdf8";
+      } else if (isCurrentTarget) {
+        statusLabel = "Menghubungkan...";
+        statusColor = "#facc15";
+      }
+
       html += `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e222d; border:1px solid #2d3343; padding:16px 18px; border-radius:14px; font-size:19px;">
+        <div onclick="manualSwitchServer(${idx})" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; background:#1e222d; border:1px solid ${isCurrentTarget ? '#38bdf8' : '#2d3343'}; padding:16px 18px; border-radius:14px; font-size:19px;">
           <span><strong style="color:#38bdf8;">${srv.id}.</strong> ${srv.name}</span>
-          <span style="color:${isOnline ? '#00e676' : '#ef4444'}; font-weight:800; font-size:19px;">
-            ● ${isOnline ? 'Online' : 'Offline'}
+          <span style="color:${statusColor}; font-weight:800; font-size:19px;">
+            ● ${statusLabel}
           </span>
         </div>`;
     });
@@ -3203,67 +4400,119 @@ function updateModal() {
 
     if (badge) badge.innerText = onlineCount;
     if (summary) {
-      summary.innerText = onlineCount === 4
-        ? "Semua server terhubung."
-        : `${onlineCount} dari 4 server terhubung (Failover aktif).`;
+      summary.innerText = (onlineCount > 0 && hasReceivedLoggerData)
+        ? `Terhubung & menerima data dari ${FOUR_SERVERS[activeServerIndex].name}.`
+        : (onlineCount > 0)
+          ? `Terhubung ke ${FOUR_SERVERS[activeServerIndex].name}, mencari data ESP8266...`
+          : `Mencoba menghubungkan ke ${FOUR_SERVERS[activeServerIndex].name}...`;
     }
     if (box) box.innerHTML = html;
   }
 
-  function initFourServerConnection(loggerId) {
-    currentActiveLogger = loggerId;
+  function manualSwitchServer(idx) {
+    if (!currentActiveLogger) return;
+    connectSingleServerSequential(currentActiveLogger, idx);
+  }
+
+  function connectSingleServerSequential(loggerId, index) {
+    if (failoverTimer) {
+      clearTimeout(failoverTimer);
+      failoverTimer = null;
+    }
+    if (dataWatchdogTimer) {
+      clearTimeout(dataWatchdogTimer);
+      dataWatchdogTimer = null;
+    }
+
+    hasReceivedLoggerData = false;
     multiMqttClients.forEach(c => { try { c.end(true); } catch (e) {} });
     multiMqttClients = [];
     serverOnlineMap = { 1: false, 2: false, 3: false, 4: false };
+    activeServerIndex = index % FOUR_SERVERS.length;
     renderServerModalList();
 
+    const srv = FOUR_SERVERS[activeServerIndex];
+    const randomClientId = `WebRezky_${loggerId.slice(-4)}_S${srv.id}_${Math.random().toString(16).substring(2, 10)}`;
+    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 0, connectTimeout: 6000 };
+    if (srv.user) { opts.username = srv.user; opts.password = srv.pass; }
+
+    const mqttClient = mqtt.connect(srv.url, opts);
+    multiMqttClients = [mqttClient];
+
+    let switched = false;
+    const switchToNextServer = () => {
+      if (switched) return;
+      switched = true;
+      if (failoverTimer) { clearTimeout(failoverTimer); failoverTimer = null; }
+      if (dataWatchdogTimer) { clearTimeout(dataWatchdogTimer); dataWatchdogTimer = null; }
+      serverOnlineMap[srv.id] = false;
+      renderServerModalList();
+      failoverTimer = setTimeout(() => {
+        connectSingleServerSequential(loggerId, activeServerIndex + 1);
+      }, 1000);
+    };
+
+    failoverTimer = setTimeout(() => {
+      if (!serverOnlineMap[srv.id]) {
+        switchToNextServer();
+      }
+    }, 6000);
+
+    mqttClient.on("connect", () => {
+      if (failoverTimer) { clearTimeout(failoverTimer); failoverTimer = null; }
+      serverOnlineMap[srv.id] = true;
+      renderServerModalList();
+      mqttClient.subscribe(`sysMon/${loggerId}/AutoPoll/+`);
+      mqttClient.subscribe(`sysMon/${loggerId}/info`);
+      mqttClient.subscribe(`sysMon/${loggerId}/status`);
+      mqttClient.publish(`${loggerId}/seting`, "POLL1");
+
+      dataWatchdogTimer = setTimeout(() => {
+        if (!hasReceivedLoggerData) {
+          switchToNextServer();
+        }
+      }, 8000);
+    });
+
+    mqttClient.on("close", () => {
+      if (serverOnlineMap[srv.id]) switchToNextServer();
+    });
+
+    mqttClient.on("error", () => {
+      switchToNextServer();
+    });
+
+    mqttClient.on("message", (topic, payload) => {
+      if (!hasReceivedLoggerData) {
+        hasReceivedLoggerData = true;
+        if (dataWatchdogTimer) { clearTimeout(dataWatchdogTimer); dataWatchdogTimer = null; }
+        renderServerModalList();
+      }
+
+      const msgStr = payload.toString();
+      if (topic.endsWith("/info")) {
+        const p = msgStr.split(",");
+        if (p.length >= 3) {
+          if (document.getElementById("info-modal-ip")) document.getElementById("info-modal-ip").innerText = p[0];
+          if (document.getElementById("info-modal-rssi")) document.getElementById("info-modal-rssi").innerText = p[1];
+          if (document.getElementById("info-modal-poll")) document.getElementById("info-modal-poll").innerText = (p[2] === "1") ? "Aktif (ON)" : "Berhenti (OFF)";
+        }
+      }
+
+      if (typeof window.handleLegacyMqttMessage === "function") {
+        window.handleLegacyMqttMessage(topic, payload);
+      }
+    });
+  }
+
+  function initFourServerConnection(loggerId) {
+    currentActiveLogger = loggerId;
     if (!loggerId) {
+      renderServerModalList();
       openServerStatusModal();
       return;
     }
-
-    FOUR_SERVERS.forEach(srv => {
-      const randomClientId = `WebRezky_${loggerId.slice(-4)}_S${srv.id}_${Math.random().toString(16).substring(2, 10)}`;
-      const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 4000, connectTimeout: 8000 };
-      if (srv.user) { opts.username = srv.user; opts.password = srv.pass; }
-
-      const client = mqtt.connect(srv.url, opts);
-
-      client.on("connect", () => {
-        serverOnlineMap[srv.id] = true;
-        renderServerModalList();
-        client.subscribe(`sysMon/${loggerId}/AutoPoll/+`);
-        client.subscribe(`sysMon/${loggerId}/info`);
-        client.subscribe(`sysMon/${loggerId}/status`);
-        client.publish(`${loggerId}/seting`, "POLL1");
-      });
-
-      client.on("close", () => { serverOnlineMap[srv.id] = false; renderServerModalList(); });
-      client.on("error", () => { serverOnlineMap[srv.id] = false; renderServerModalList(); });
-
-      client.on("message", (topic, payload) => {
-        const msgStr = payload.toString();
-        const now = Date.now();
-        const key = topic + "_" + msgStr.length;
-        if (msgDedupeCache[key] && (now - msgDedupeCache[key] < 350)) return;
-        msgDedupeCache[key] = now;
-
-        if (topic.endsWith("/info")) {
-          const p = msgStr.split(",");
-          if (p.length >= 3) {
-            if (document.getElementById("info-modal-ip")) document.getElementById("info-modal-ip").innerText = p[0];
-            if (document.getElementById("info-modal-rssi")) document.getElementById("info-modal-rssi").innerText = p[1];
-            if (document.getElementById("info-modal-poll")) document.getElementById("info-modal-poll").innerText = (p[2] === "1") ? "Aktif (ON)" : "Berhenti (OFF)";
-          }
-        }
-
-        if (typeof window.handleLegacyMqttMessage === "function") {
-          window.handleLegacyMqttMessage(topic, payload);
-        }
-      });
-
-      multiMqttClients.push(client);
-    });
+    connectSingleServerSequential(loggerId, 0);
   }
 
     const BG_DB_NAME = "RezkyBMS_CustomBG_DB";
@@ -3340,30 +4589,6 @@ function updateModal() {
     });
   }
 
-  // 3. Fungsi Slider Tingkat Redup Latar
-  function updateBgDimmer(val) {
-    const lbl = document.getElementById("bg-dim-val");
-    if (lbl) lbl.innerText = val + "%";
-
-    const ovlEl = document.getElementById("custom-bg-overlay");
-    if (ovlEl && ovlEl.style.display !== "none") {
-      ovlEl.style.background = `rgba(10, 14, 23, ${(val / 100).toFixed(2)})`;
-    }
-
-    const key = "bg_" + (currentActiveLogger || "DEFAULT");
-    openBgDatabase().then((db) => {
-      const tx = db.transaction(BG_STORE_NAME, "readwrite");
-      const store = tx.objectStore(BG_STORE_NAME);
-      const req = store.get(key);
-      req.onsuccess = () => {
-        if (req.result) {
-          req.result.dim = val;
-          store.put(req.result, key);
-        }
-      };
-    }).catch(() => {});
-  }
-
   // 4. Handler Pemilihan File (Kompresi Foto Otomatis + Peringatan Video)
   async function onSelectBgMedia(event) {
     const file = event.target.files && event.target.files[0];
@@ -3423,7 +4648,7 @@ function updateModal() {
     event.target.value = "";
   }
 
-  // 5. Render Background Kustom & Matikan (Pause) Video Lama Otomatis
+  // 5. Render Background Kustom & Hentikan Video Bawaan Otomatis
   function renderCustomBackground(blob, mimeType, dimPercent) {
     if (currentBgObjectUrl) URL.revokeObjectURL(currentBgObjectUrl);
     currentBgObjectUrl = URL.createObjectURL(blob);
@@ -3431,29 +4656,31 @@ function updateModal() {
     const layerEl = document.getElementById("dynamic-bg-layer");
     const imgEl = document.getElementById("custom-bg-img");
     const vidEl = document.getElementById("custom-bg-vid");
+    const defVidEl = document.getElementById("default-bg-vid");
     const ovlEl = document.getElementById("custom-bg-overlay");
 
-    // Matikan (pause) video bawaan agar tidak berjalan di belakang layar
-    document.querySelectorAll("body > video").forEach(v => {
-      v.pause();
-      v.style.display = "none";
-    });
+    // Hentikan & sembunyikan video bawaan agar hemat GPU
+    if (defVidEl) {
+      defVidEl.pause();
+      defVidEl.style.display = "none";
+    }
 
     document.body.style.setProperty("background-color", "transparent", "important");
     document.body.style.setProperty("background-image", "none", "important");
 
-    if (layerEl) layerEl.style.zIndex = "-5";
-    ovlEl.style.display = "block";
-    ovlEl.style.background = `rgba(10, 14, 23, ${(dimPercent / 100).toFixed(2)})`;
+    if (layerEl) layerEl.style.zIndex = "-1";
+    if (ovlEl) {
+      ovlEl.style.display = "block";
+      ovlEl.style.background = `rgba(10, 14, 23, ${(dimPercent / 100).toFixed(2)})`;
+    }
 
     if (mimeType && mimeType.startsWith("video/")) {
       imgEl.style.display = "none";
       vidEl.src = currentBgObjectUrl;
-      vidEl.muted = true; // Paksa mute otomatis
+      vidEl.muted = true;
       vidEl.style.display = "block";
       vidEl.play().catch(() => {});
     } else {
-      // Jika diganti ke gambar/foto, matikan & kosongkan video kustom juga
       vidEl.pause();
       vidEl.removeAttribute("src");
       vidEl.load();
@@ -3464,42 +4691,55 @@ function updateModal() {
     }
   }
 
-  // 6. Tombol Reset: Kembalikan ke Video Bawaan Asli
+  // 6. Tombol Reset: Kembalikan ke Video Bawaan Asli (#default-bg-vid)
   async function resetLoggerBackground() {
     const key = "bg_" + (currentActiveLogger || "DEFAULT");
     const db = await openBgDatabase();
     db.transaction(BG_STORE_NAME, "readwrite").objectStore(BG_STORE_NAME).delete(key);
 
     const vidEl = document.getElementById("custom-bg-vid");
-    vidEl.pause();
-    vidEl.removeAttribute("src");
-    vidEl.load();
-    vidEl.style.display = "none";
+    const defVidEl = document.getElementById("default-bg-vid");
+    const ovlEl = document.getElementById("custom-bg-overlay");
+
+    if (vidEl) {
+      vidEl.pause();
+      vidEl.removeAttribute("src");
+      vidEl.load();
+      vidEl.style.display = "none";
+    }
 
     document.getElementById("custom-bg-img").style.display = "none";
-    document.getElementById("custom-bg-overlay").style.display = "none";
 
-    // Jalankan kembali video bawaan
-    document.querySelectorAll("body > video").forEach(v => {
-      v.style.display = "block";
-      v.play().catch(() => {});
-    });
+    // Kembalikan overlay ke tingkat gelap bawaan (70%)
+    if (ovlEl) {
+      ovlEl.style.display = "block";
+      ovlEl.style.background = "rgba(0, 0, 0, 0.70)";
+    }
 
-    document.body.style.removeProperty("background-color");
-    document.body.style.removeProperty("background-image");
+    // Jalankan kembali video bawaan di layer GPU
+    if (defVidEl) {
+      defVidEl.style.display = "block";
+      defVidEl.play().catch(() => {});
+    }
 
     const statusEl = document.getElementById("bg-status-msg");
-    statusEl.style.color = "#38bdf8";
-    statusEl.innerText = "🔄 Dikembalikan ke background asli.";
+    if (statusEl) {
+      statusEl.style.color = "#38bdf8";
+      statusEl.innerText = "🔄 Dikembalikan ke background asli.";
+    }
   }
-  
+
+  // 7. Slider Tingkat Redup Latar (Berfungsi untuk Video Bawaan maupun Kustom)
   async function updateBgDimmer(val) {
     const dimVal = document.getElementById("bg-dim-val");
     if (dimVal) dimVal.innerText = val + "%";
+
     const ovlEl = document.getElementById("custom-bg-overlay");
-    if (ovlEl && ovlEl.style.display !== "none") {
+    if (ovlEl) {
+      ovlEl.style.display = "block";
       ovlEl.style.background = `rgba(10, 14, 23, ${(val / 100).toFixed(2)})`;
     }
+
     const key = "bg_" + (currentActiveLogger || "DEFAULT");
     try {
       const db = await openBgDatabase();
@@ -3550,59 +4790,108 @@ function updateModal() {
 </script>
 
 <script>
-  // Variabel penyimpan energi harian (kWh) dari masing-masing MPPT
-  let kwhSamoto = 0.0;   // ID MPPT Samoto 100A: 14751036
-  let kwhTechfine = 0.0; // ID MPPT Techfine 60A: 9193904
+  // Auto-Pause Video Latar & Render UI saat Layar Mati atau Pindah Tab
+  document.addEventListener("visibilitychange", () => {
+    const defVid = document.getElementById("default-bg-vid");
+    const custVid = document.getElementById("custom-bg-vid");
+    if (document.hidden) {
+      if (defVid) defVid.pause();
+      if (custVid) custVid.pause();
+    } else {
+      if (defVid && defVid.style.display !== "none") defVid.play().catch(() => {});
+      if (custVid && custVid.style.display !== "none") custVid.play().catch(() => {});
+      if (typeof batteries !== "undefined" && batteries.length > 0) {
+        if (currentViewMode === "table") renderBatteryTable();
+        else if (currentViewMode === "card2") renderBatteryCard2();
+      }
+    }
+  });
+</script>
 
-  function updateTotalPendapatanHarian() {
-    const totalKwh = (parseFloat(kwhSamoto) || 0) + (parseFloat(kwhTechfine) || 0);
-    const elHasil = document.getElementById("produksiChargeKwh");
-    if (elHasil) {
-      // Format 3 angka di belakang koma dan ganti titik menjadi koma (contoh: 0,334 kWh)
-      elHasil.textContent = totalKwh.toFixed(3).replace('.', ',') + " kWh";
+<style>
+  /* Ringankan Beban GPU & Repaint Layar Khusus HP (< 1024px) */
+  @media (max-width: 1023px) {
+    #batteryGrid svg, #summarySection svg, #settingsBtn svg {
+      filter: none !important;
+    }
+    #batteryModal {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: rgba(0, 0, 0, 0.88) !important;
+    }
+    .card2-flow-dot {
+      will-change: opacity;
+      animation: pulseDotLight 1.8s infinite ease-in-out !important;
     }
   }
+  @keyframes pulseDotLight {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+</style>
 
-  // Jalankan koneksi MQTT khusus untuk memantau 2 MPPT pada broker Shiftr.io
-  window.addEventListener("DOMContentLoaded", () => {
-    const mpptClientId = "WebRezky_MPPT_Merge_" + Math.random().toString(16).substring(2, 8);
-    const mpptClient = mqtt.connect("wss://public:public@public.cloud.shiftr.io", {
-      clientId: mpptClientId,
-      clean: true,
-      reconnectPeriod: 4000
+<script>
+  (function optimizeMobileSmoothness() {
+    const defVid = document.getElementById("default-bg-vid");
+    const custVid = document.getElementById("custom-bg-vid");
+
+    function pauseAllBgVideos() {
+      if (defVid && !defVid.paused) defVid.pause();
+      if (custVid && !custVid.paused) custVid.pause();
+    }
+
+    function resumeActiveBgVideo() {
+      if (document.hidden) return;
+      const isMobileScreen = window.innerWidth <= 1023;
+      if (isMobileScreen && typeof currentViewMode !== "undefined" && (currentViewMode === "card2" || currentViewMode === "table")) {
+        return;
+      }
+      // Jangan putar video jika ada salah satu pop-up/modal yang sedang terbuka
+      const anyModalOpen = [
+        "batteryModal",
+        "modalDiagramPlts",
+        "bmsSettingModal",
+        "modulInfoModal",
+        "serverStatusModal",
+        "bgCustomModal"
+      ].some(id => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        return !el.classList.contains("hidden") && el.style.display !== "none";
+      });
+
+      if (anyModalOpen) return;
+
+      if (defVid && defVid.style.display !== "none" && defVid.paused) {
+        defVid.play().catch(() => {});
+      }
+      if (custVid && custVid.style.display !== "none" && custVid.paused) {
+        custVid.play().catch(() => {});
+      }
+    }
+
+    // 1. Auto-pause video saat layar di-scroll agar jari terasa mulus tanpa patah-patah
+    let scrollTimer = null;
+    window.addEventListener("scroll", () => {
+      pauseAllBgVideos();
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(resumeActiveBgVideo, 280);
+    }, { passive: true });
+
+    // 2. Auto-pause video saat modal apapun dibuka (termasuk via style.display)
+    const modalIds = ["batteryModal", "modalDiagramPlts", "bmsSettingModal", "modulInfoModal", "serverStatusModal", "bgCustomModal"];
+    const modalObserver = new MutationObserver(() => {
+      pauseAllBgVideos();
+      resumeActiveBgVideo();
     });
 
-    mpptClient.on("connect", () => {
-      mpptClient.subscribe("14751036/#");
-      mpptClient.subscribe("9193904/#");
-    });
-
-    mpptClient.on("message", (topic, payload) => {
-      const msgStr = payload.toString().trim();
-      const val = parseFloat(msgStr);
-      if (isNaN(val)) return;
-
-      const lowerTopic = topic.toLowerCase();
-
-      // Cek apakah topik adalah data energi harian (kwh / day / energy / e_day / total_e)
-      const isEnergyTopic = lowerTopic.includes("kwh") || 
-                            lowerTopic.includes("day") || 
-                            lowerTopic.includes("energy") || 
-                            lowerTopic.includes("e_day") || 
-                            lowerTopic.includes("total_e");
-
-      if (!isEnergyTopic) return;
-
-      // Pisahkan dan simpan berdasarkan ID masing-masing MPPT
-      if (topic.startsWith("14751036/")) {
-        kwhSamoto = val;
-        updateTotalPendapatanHarian();
-      } else if (topic.startsWith("9193904/")) {
-        kwhTechfine = val;
-        updateTotalPendapatanHarian();
+    modalIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        modalObserver.observe(el, { attributes: true, attributeFilter: ["class", "style"] });
       }
     });
-  });
+  })();
 </script>
 
 </body></html>
