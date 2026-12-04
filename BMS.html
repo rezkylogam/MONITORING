@@ -3026,39 +3026,41 @@ function updateModal() {
 <style>
   /* 1. Lintasan DC Panel Surya -> Inverter (Laptop/Pc) */
   @media (min-width: 1024px) {
+  /* 1. Panel Surya -> Inverter (Lurus horizontal mendatar tepat di tengah garis biru) */
   @keyframes gerakDcSolar {
-    0%   { left: 25.0%; top: 50.4%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    0%   { left: 26.8%; top: 50.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     12%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    88%  { left: 38.8%; top: 50.4%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 39.5%; top: 50.4%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    88%  { left: 37.8%; top: 50.8%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 38.5%; top: 50.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
 
+  /* 2. Inverter -> Rumah (Mendatar -> Naik Vertikal -> Mendatar -> Turun Vertikal tepat di garis biru) */
   @keyframes gerakDcBeban {
-    0%   { left: 53.3%; top: 43.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    0%   { left: 53.8%; top: 43.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     8%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    20%  { left: 57.6%; top: 43.8%; }
-    32%  { left: 57.6%; top: 48.2%; }
-    44%  { left: 62.3%; top: 48.2%; }
-    64%  { left: 62.3%; top: 30.2%; }
-    86%  { left: 79.4%; top: 30.2%; opacity: 1; }
-    95%  { left: 79.4%; top: 42.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 79.4%; top: 44.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    24%  { left: 62.3%; top: 43.2%; } /* Mendatar ke siku bawah */
+    42%  { left: 62.3%; top: 27.6%; } /* Naik vertikal ke siku atas */
+    78%  { left: 79.4%; top: 27.6%; opacity: 1; } /* Mendatar ke kanan menuju atap rumah */
+    93%  { left: 79.4%; top: 44.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); } /* Turun vertikal masuk rumah */
+    100% { left: 79.4%; top: 46.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
 
+  /* 3A. Inverter -> Baterai (CHARGING: Vertikal turun tepat di tengah garis biru) */
   @keyframes gerakDcBattTurun {
-    0%   { left: 46.15%; top: 61.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    0%   { left: 46.4%; top: 61.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    85%  { left: 46.15%; top: 75.8%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 46.15%; top: 77.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    85%  { left: 46.4%; top: 75.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 46.4%; top: 76.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
 
+  /* 3B. Baterai -> Inverter (DISCHARGING: Vertikal naik tepat di tengah garis biru) */
   @keyframes gerakDcBattNaik {
-    0%   { left: 46.15%; top: 77.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    0%   { left: 46.4%; top: 76.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    85%  { left: 46.15%; top: 61.2%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 46.15%; top: 60.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    85%  { left: 46.4%; top: 61.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 46.4%; top: 60.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
-
+    
   .anim-solar-dc   { animation: gerakDcSolar 3.8s linear infinite; }
   .anim-dc-beban   { animation: gerakDcBeban 5.2s linear infinite; }
   .anim-batt-turun { animation: gerakDcBattTurun 2.2s linear infinite; }
