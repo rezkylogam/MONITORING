@@ -3576,118 +3576,40 @@ function updateModal() {
       <span style="color:#ffffff;">0.00 A</span>
       </div>
       <div id="nilaiDayaBawahTv" class="display-daya-tv">0 W</div>
-      <div id="nilaiArusMppt" class="display-arus-mppt">0.00 A</div>
-      <div id="nilaiDayaMppt" class="display-daya-mppt">0.00 W</div>
     </div>
 
   </div>
 </div>
 
 <script>
-  // Variabel terpisah sesuai nama sensor asli MQTT dari Samoto (14751036) & Techfine (9193904)
-  let voltPvSamoto = 0.0, voltPvTechfine = 0.0;
-  let voltOutSamoto = 0.0, voltOutTechfine = 0.0;
-  let arusOutSamoto = 0.0, arusOutTechfine = 0.0;
-  let dayaOutSamoto = 0.0, dayaOutTechfine = 0.0;
-  let lastMpptUpdate = 0;
-
-  let kwhSamoto = parseFloat(localStorage.getItem('mppt_samoto_kwh')) || 0.0;
-  let kwhTechfine = parseFloat(localStorage.getItem('mppt_techfine_kwh')) || 0.0;
-
-  function hitungDataMpptAkurat() {
-    const elVoltBms = document.getElementById('avg-voltage');
-    const voltBms = parseFloat(elVoltBms ? elVoltBms.textContent : "0") || 0;
-
-    // 1. OUTPUT MPPT KE SISTEM/BATERAI (KOLOM 2 - SAMPING KIRI MPPT)
-    const vOut1 = voltOutSamoto > 10 ? voltOutSamoto : voltBms;
-    const vOut2 = voltOutTechfine > 10 ? voltOutTechfine : voltBms;
-    const avgVoltOutMppt = (voltOutSamoto > 10 && voltOutTechfine > 10)
-      ? ((voltOutSamoto + voltOutTechfine) / 2)
-      : (voltOutSamoto > 10 ? voltOutSamoto : (voltOutTechfine > 10 ? voltOutTechfine : voltBms));
-
-    const iOut1 = parseFloat(arusOutSamoto) || 0;
-    const iOut2 = parseFloat(arusOutTechfine) || 0;
-    const totalArusOutMppt = iOut1 + iOut2;
-
-    // Gunakan sensor 'power' asli jika ada, atau hitung Vbat x Current
-    const wOut1 = dayaOutSamoto > 0 ? dayaOutSamoto : (vOut1 * iOut1);
-    const wOut2 = dayaOutTechfine > 0 ? dayaOutTechfine : (vOut2 * iOut2);
-    const totalDayaOutMppt = wOut1 + wOut2;
-
-    // 2. INPUT PANEL SURYA (KOLOM 1 - PALING ATAS DEKAT PANEL SURYA)
-    const vPv1 = parseFloat(voltPvSamoto) || 0;
-    const vPv2 = parseFloat(voltPvTechfine) || 0;
-    const avgVoltPv = (vPv1 > 0 && vPv2 > 0) ? ((vPv1 + vPv2) / 2) : Math.max(vPv1, vPv2);
-
-    // Efisiensi konversi DC-DC MPPT ~97% (Daya PV sedikit lebih besar dari Daya Output MPPT)
-    const efisiensiMppt = 0.97;
-    const wPv1 = wOut1 > 0 ? (wOut1 / efisiensiMppt) : 0;
-    const wPv2 = wOut2 > 0 ? (wOut2 / efisiensiMppt) : 0;
-    const totalDayaPv = wPv1 + wPv2;
-
-    // Hitung arus masing-masing string PV secara terpisah lalu jumlahkan (I_pv1 + I_pv2)
-    const iPv1 = vPv1 > 10 ? (wPv1 / vPv1) : 0;
-    const iPv2 = vPv2 > 10 ? (wPv2 / vPv2) : 0;
-    const totalArusPv = iPv1 + iPv2;
-
-    return {
-      avgVoltPv,
-      totalArusPv,
-      totalDayaPv,
-      avgVoltOutMppt,
-      totalArusOutMppt,
-      totalDayaOutMppt,
-      voltBms
-    };
-  }
-
-  function perbaruiTampilanArusMppt() {
-  const modalDiag = document.getElementById('modalDiagramPlts');
-  if (!modalDiag || modalDiag.classList.contains('hidden')) return; // Lewati render DOM jika modal tertutup
-
-  const mppt = hitungDataMpptAkurat();
-  const isMobileMode = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
-  const elKolom1Pv = document.getElementById('nilaiArusMppt');
-  const elKolom2Out = document.getElementById('nilaiDayaMppt');
-
-  if (elKolom1Pv) {
-    if (isMobileMode) {
-      elKolom1Pv.innerHTML = `
-        <span style="color:#ffffff;">${mppt.avgVoltPv.toFixed(2)} V</span>
-        <span style="color:#ffffff;">${mppt.totalArusPv.toFixed(2)} A</span>
-        <span style="color:#fde047; border-top:1px solid rgba(250,204,21,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaPv.toFixed(2)} W</span>
-      `;
-    } else {
-      elKolom1Pv.textContent = mppt.totalArusPv.toFixed(2) + " A";
-    }
-  }
-
-  if (elKolom2Out) {
-    if (isMobileMode) {
-      elKolom2Out.innerHTML = `
-        <span style="color:#ffffff;">${mppt.avgVoltOutMppt.toFixed(2)} V</span>
-        <span style="color:#ffffff;">${mppt.totalArusOutMppt.toFixed(2)} A</span>
-        <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaOutMppt.toFixed(2)} W</span>
-      `;
-    } else {
-      elKolom2Out.textContent = mppt.totalDayaOutMppt.toFixed(2) + " W";
-    }
-  }
-}
+  let kwhChargeHariIni = parseFloat(localStorage.getItem('plts_charge_kwh')) || 0.0;
+  let lastKwhCalcTime = Date.now();
 
   function perbaruiAnimasiDiagram() {
-    const mppt = hitungDataMpptAkurat();
-
+    const elVoltUtama  = document.getElementById('avg-voltage');
     const elArusUtama  = document.getElementById('total-current');
     const elPowerUtama = document.getElementById('total-power');
+    const elSocUtama   = document.getElementById('avg-soc');
 
-    const arusBms  = parseFloat(elArusUtama ? elArusUtama.textContent : "0") || 0;
-    const dayaBms  = parseFloat(elPowerUtama ? elPowerUtama.textContent : "0") || 0;
+    const voltBms       = parseFloat(elVoltUtama ? elVoltUtama.textContent : "0") || 0;
+    const arusBms       = parseFloat(elArusUtama ? elArusUtama.textContent : "0") || 0;
+    const dayaBms       = parseFloat(elPowerUtama ? elPowerUtama.textContent : "0") || 0;
+    const nilaiSocAngka = parseFloat(elSocUtama ? elSocUtama.textContent : "0") || 0;
 
-    // 3. BEBAN RUMAH (KOLOM 3 - DI ATAS RUMAH)
-    // Daya Beban = Total Daya Output MPPT - Daya Masuk Baterai (BMS)
-    const dayaBebanAkurat = Math.max(0, mppt.totalDayaOutMppt - dayaBms);
-    const arusBebanAkurat = mppt.voltBms > 10 ? (dayaBebanAkurat / mppt.voltBms) : Math.max(0, mppt.totalArusOutMppt - arusBms);
+    const modeCharge  = arusBms > 0.1;
+    const modeStandby = Math.abs(arusBms) <= 0.1;
+    const bateraiFull = nilaiSocAngka >= 99.0;
+
+    const now = Date.now();
+    const deltaJam = (now - lastKwhCalcTime) / 3600000;
+    lastKwhCalcTime = now;
+    if (modeCharge && dayaBms > 0 && deltaJam < 0.05) {
+      kwhChargeHariIni += (dayaBms / 1000) * deltaJam;
+      localStorage.setItem('plts_charge_kwh', kwhChargeHariIni.toString());
+    }
+
+    const arusBebanAtauKeluar = Math.abs(arusBms);
+    const dayaBebanAtauKeluar = Math.abs(dayaBms);
 
     const elKolom3Beban = document.getElementById('nilaiInfoDcBawahTv');
     const elDayaTv      = document.getElementById('nilaiDayaBawahTv');
@@ -3696,32 +3618,19 @@ function updateModal() {
     if (elKolom3Beban) {
       if (isMobileMode) {
         elKolom3Beban.innerHTML = `
-          <span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span>
-          <span style="color:#ffffff;">${arusBebanAkurat.toFixed(2)} A</span>
-          <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${dayaBebanAkurat.toFixed(2)} W</span>
+          <span style="color:#ffffff;">${voltBms.toFixed(2)} V</span>
+          <span style="color:#ffffff;">${arusBebanAtauKeluar.toFixed(2)} A</span>
+          <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${dayaBebanAtauKeluar.toFixed(2)} W</span>
         `;
       } else {
-        elKolom3Beban.innerHTML = `<span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span><span style="color:#ffffff;">${arusBebanAkurat.toFixed(2)} A</span>`;
+        elKolom3Beban.innerHTML = `<span style="color:#ffffff;">${voltBms.toFixed(2)} V</span><span style="color:#ffffff;">${arusBebanAtauKeluar.toFixed(2)} A</span>`;
       }
     }
     if (elDayaTv) {
-      elDayaTv.textContent = dayaBebanAkurat.toFixed(1) + " W";
+      elDayaTv.textContent = dayaBebanAtauKeluar.toFixed(1) + " W";
     }
 
-    perbaruiTampilanArusMppt();
-
-    const elSocUtama     = document.getElementById('avg-soc');
-    const nilaiSocAngka  = parseFloat(elSocUtama ? elSocUtama.textContent : "0") || 0;
-
-    const modeCharge     = arusBms > 0.1;
-    const modeStandby    = Math.abs(arusBms) <= 0.1;
-    const bateraiFull    = nilaiSocAngka >= 99.0;
-
-    const maxVoltPv      = Math.max(voltPvSamoto, voltPvTechfine);
-    const isMpptFresh    = (Date.now() - lastMpptUpdate) < 30000;
-    const adaSinarPv     = isMpptFresh && (maxVoltPv > 35.0);
-
-    const tampilkanMatahari = modeCharge || (modeStandby && bateraiFull) || adaSinarPv;
+    const tampilkanMatahari = modeCharge || (modeStandby && bateraiFull);
 
     const elMatahari = document.getElementById('elemenMatahari');
     const elDcSolar  = document.getElementById('bulatanDcSolar');
@@ -3743,19 +3652,19 @@ function updateModal() {
 
       elBadge.textContent = "🟢 CHARGING";
       elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-semibold";
-      elSub.textContent = `MPPT mengisi baterai (${dayaBms.toFixed(0)} W) & menyuplai beban (${dayaBebanAkurat.toFixed(0)} W).`;
+      elSub.textContent = `Inverter Hybrid mengisi baterai (${dayaBms.toFixed(0)} W) & menyuplai beban.`;
     } else if (modeStandby) {
       elDcBatt.classList.add('hidden');
       elDcBatt.classList.remove('anim-batt-naik', 'anim-batt-turun');
 
-      if (bateraiFull || adaSinarPv) {
+      if (bateraiFull) {
         elBadge.textContent = "🔵 FULL / STANDBY";
         elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold";
-        elSub.textContent = "Baterai penuh / Standby. MPPT langsung menyuplai beban.";
+        elSub.textContent = "Baterai penuh / Standby. Inverter Hybrid menyuplai beban.";
       } else {
         elBadge.textContent = "🔵 STANDBY";
         elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-semibold";
-        elSub.textContent = "Sistem dalam kondisi Standby (tidak ada pengisian/beban baterai).";
+        elSub.textContent = "Sistem dalam kondisi Standby (tidak ada arus masuk/keluar baterai).";
       }
     } else {
       elDcBatt.classList.remove('hidden', 'anim-batt-turun');
@@ -3763,9 +3672,7 @@ function updateModal() {
 
       elBadge.textContent = "🟠 DISCHARGING";
       elBadge.className = "text-xs px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-semibold";
-      elSub.textContent = adaSinarPv
-        ? `MPPT (${mppt.totalDayaOutMppt.toFixed(0)} W) & baterai (${Math.abs(dayaBms).toFixed(0)} W) menyuplai beban.`
-        : `Baterai menyuplai daya ke beban (${dayaBebanAkurat.toFixed(0)} W).`;
+      elSub.textContent = `Baterai menyuplai daya ke Inverter Hybrid & beban (${dayaBebanAtauKeluar.toFixed(0)} W).`;
     }
   }
 
@@ -3814,74 +3721,16 @@ function updateModal() {
     const savedDate = localStorage.getItem('plts_charge_date');
 
     if (savedDate !== todayKey) {
-      kwhSamoto = 0;
-      kwhTechfine = 0;
+      kwhChargeHariIni = 0;
       localStorage.setItem('plts_charge_date', todayKey);
-      localStorage.setItem('mppt_samoto_kwh', '0');
-      localStorage.setItem('mppt_techfine_kwh', '0');
+      localStorage.setItem('plts_charge_kwh', '0');
     }
 
-    const totalKwh = kwhSamoto + kwhTechfine;
     const elKwh = document.getElementById('produksiChargeKwh');
     if (elKwh) {
-      elKwh.textContent = totalKwh.toFixed(3).replace('.', ',') + ' kWh';
+      elKwh.textContent = kwhChargeHariIni.toFixed(3).replace('.', ',') + ' kWh';
     }
   }
-
-  // Listener MQTT Presisi sesuai nama topik asli Samoto (14751036) & Techfine (9193904)
-  (function initMpptEnergyMerge() {
-    const mpptClientId = "WebRezky_MPPT_Merge_" + Math.random().toString(16).substring(2, 8);
-    const mpptClient = mqtt.connect("wss://public:public@public.cloud.shiftr.io", {
-      clientId: mpptClientId,
-      clean: true,
-      reconnectPeriod: 4000
-    });
-
-    mpptClient.on("connect", () => {
-      mpptClient.subscribe("14751036/#");
-      mpptClient.subscribe("9193904/#");
-    });
-
-    mpptClient.on("message", (topic, payload) => {
-      const rawStr = payload.toString().trim();
-      const isSamoto = topic.startsWith("14751036/");
-      const isTechfine = topic.startsWith("9193904/");
-      if (!isSamoto && !isTechfine) return;
-
-      // Ambil nama sensor di segmen terakhir topik (misal: vpv, pv, vbat, current, power, daye)
-      const sensorKey = topic.split('/').pop().toLowerCase();
-      const val = parseFloat(rawStr);
-      if (isNaN(val)) return;
-
-      // 1. Produksi Energi Harian ('daye' pada Samoto & Techfine)
-      if (sensorKey === "daye" || sensorKey === "kwh" || sensorKey === "e_day") {
-        if (isSamoto) { kwhSamoto = val; localStorage.setItem('mppt_samoto_kwh', val.toString()); }
-        else { kwhTechfine = val; localStorage.setItem('mppt_techfine_kwh', val.toString()); }
-        updateProduksiChargeKwh();
-      }
-      // 2. Tegangan Panel Surya ('vpv' pada Samoto, 'pv' atau 'vpv' pada Techfine)
-      else if (sensorKey === "vpv" || sensorKey === "pv") {
-        lastMpptUpdate = Date.now();
-        if (isSamoto) voltPvSamoto = val;
-        else voltPvTechfine = val;
-      }
-      // 3. Tegangan Output Baterai di Layar MPPT ('vbat' pada Samoto & Techfine -> 50.60 V)
-      else if (sensorKey === "vbat" || sensorKey === "bat") {
-        if (isSamoto) voltOutSamoto = val;
-        else voltOutTechfine = val;
-      }
-      // 4. Arus Output MPPT ('current' pada Samoto & Techfine)
-      else if (sensorKey === "current" || sensorKey === "curr") {
-        if (isSamoto) arusOutSamoto = val;
-        else arusOutTechfine = val;
-      }
-      // 5. Daya Output MPPT ('power' pada Samoto & Techfine)
-      else if (sensorKey === "power" || sensorKey === "daya") {
-        if (isSamoto) dayaOutSamoto = val;
-        else dayaOutTechfine = val;
-      }
-    });
-  })();
 
   setInterval(updateProduksiChargeKwh, 1000);
 </script>
