@@ -3714,7 +3714,11 @@ function updateModal() {
     const isMpptFresh    = (Date.now() - lastMpptUpdate) < 30000;
     const adaSinarPv     = isMpptFresh && (maxVoltPv > 35.0);
 
-    const tampilkanMatahari = modeCharge || (modeStandby && bateraiFull) || adaSinarPv;
+    // === SIMULASI SEMENTARA (HAPUS 2 BARIS INI SETELAH SELESAI GESER POSISI) ===
+    const simulasiAktif = true; 
+    // =========================================================================
+
+    const tampilkanMatahari = simulasiAktif || modeCharge || (modeStandby && bateraiFull) || adaSinarPv;
 
     const elMatahari = document.getElementById('elemenMatahari');
     const elDcSolar  = document.getElementById('bulatanDcSolar');
@@ -3730,7 +3734,7 @@ function updateModal() {
       elDcSolar.classList.add('hidden');
     }
 
-    if (modeCharge) {
+    if (simulasiAktif || modeCharge) {
       elDcBatt.classList.remove('hidden', 'anim-batt-naik');
       elDcBatt.classList.add('anim-batt-turun');
 
