@@ -4433,7 +4433,7 @@ const origSetBatteryViewMode = setBatteryViewMode;
 
     const srv = FOUR_SERVERS[activeServerIndex];
     const randomClientId = `WebRezky_${loggerId.slice(-4)}_S${srv.id}_${Math.random().toString(16).substring(2, 10)}`;
-    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 0, connectTimeout: 6000 };
+    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 0, connectTimeout: 3500 };
     if (srv.user) { opts.username = srv.user; opts.password = srv.pass; }
 
     const mqttClient = mqtt.connect(srv.url, opts);
@@ -4449,14 +4449,15 @@ const origSetBatteryViewMode = setBatteryViewMode;
       renderServerModalList();
       failoverTimer = setTimeout(() => {
         connectSingleServerSequential(loggerId, activeServerIndex + 1);
-      }, 1000);
+      }, 400);
     };
 
+    // Timeout koneksi broker dipercepat menjadi 3.5 detik
     failoverTimer = setTimeout(() => {
       if (!serverOnlineMap[srv.id]) {
         switchToNextServer();
       }
-    }, 6000);
+    }, 3500);
 
     mqttClient.on("connect", () => {
       if (failoverTimer) { clearTimeout(failoverTimer); failoverTimer = null; }
@@ -4467,11 +4468,12 @@ const origSetBatteryViewMode = setBatteryViewMode;
       mqttClient.subscribe(`sysMon/${loggerId}/status`);
       mqttClient.publish(`${loggerId}/seting`, "POLL1");
 
+      // Watchdog data dipercepat menjadi 3.5 detik
       dataWatchdogTimer = setTimeout(() => {
         if (!hasReceivedLoggerData) {
           switchToNextServer();
         }
-      }, 8000);
+      }, 3500);
     });
 
     mqttClient.on("close", () => {
@@ -4485,6 +4487,8 @@ const origSetBatteryViewMode = setBatteryViewMode;
     mqttClient.on("message", (topic, payload) => {
       if (!hasReceivedLoggerData) {
         hasReceivedLoggerData = true;
+        // Simpan server yang aktif ke memori browser agar refresh berikutnya instan
+        localStorage.setItem(`last_active_srv_${loggerId}`, activeServerIndex.toString());
         if (dataWatchdogTimer) { clearTimeout(dataWatchdogTimer); dataWatchdogTimer = null; }
         renderServerModalList();
       }
@@ -4512,7 +4516,10 @@ const origSetBatteryViewMode = setBatteryViewMode;
       openServerStatusModal();
       return;
     }
-    connectSingleServerSequential(loggerId, 0);
+    // Langsung mulai dari server terakhir yang berhasil menerima data
+    const savedSrvIdx = parseInt(localStorage.getItem(`last_active_srv_${loggerId}`), 10);
+    const startIndex = (!isNaN(savedSrvIdx) && savedSrvIdx >= 0 && savedSrvIdx < FOUR_SERVERS.length) ? savedSrvIdx : 0;
+    connectSingleServerSequential(loggerId, startIndex);
   }
 
     const BG_DB_NAME = "RezkyBMS_CustomBG_DB";
