@@ -3036,13 +3036,13 @@ function updateModal() {
 
   /* 2. Inverter -> Rumah (Mendatar 45.2% -> Naik di 61.6% -> Mendatar 27.6% -> Turun di 79.4%) */
   @keyframes gerakDcBeban {
-    0%   { left: 57.5%; top: 42.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    0%   { left: 57.0%; top: 42.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     8%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     24%  { left: 63.0%; top: 42.5%; } /* Mendatar pas di tengah pipa bawah */
     42%  { left: 63.0%; top: 23.75%; } /* Naik vertikal pas di tengah pipa tegak */
     78%  { left: 80.75%; top: 23.75%; opacity: 1; } /* Mendatar atas menuju rumah */
-    93%  { left: 80.75%; top: 33.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); } /* Turun vertikal masuk rumah */
-    100% { left: 80.75%; top: 35.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    93%  { left: 80.75%; top: 31.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); } /* Turun vertikal masuk rumah */
+    100% { left: 80.75%; top: 33.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
 
   /* 3A. Inverter -> Baterai (CHARGING: Digeser ke kanan menjadi 46.75% agar pas di tengah pipa) */
@@ -3721,11 +3721,7 @@ function updateModal() {
     const isMpptFresh    = (Date.now() - lastMpptUpdate) < 30000;
     const adaSinarPv     = isMpptFresh && (maxVoltPv > 35.0);
 
-    // === SIMULASI SEMENTARA (HAPUS 2 BARIS INI SETELAH SELESAI GESER POSISI) ===
-    const simulasiAktif = true; 
-    // =========================================================================
-
-    const tampilkanMatahari = simulasiAktif || modeCharge || (modeStandby && bateraiFull) || adaSinarPv;
+    const tampilkanMatahari = modeCharge || (modeStandby && bateraiFull) || adaSinarPv;
 
     const elMatahari = document.getElementById('elemenMatahari');
     const elDcSolar  = document.getElementById('bulatanDcSolar');
