@@ -3688,25 +3688,109 @@ function updateModal() {
     }
   }
 
-  function bukaModalDiagram() {
-    terapkanGambarDiagramPerangkat();
-    perbaruiAnimasiDiagram();
-    document.getElementById('modalDiagramPlts').classList.remove('hidden');
+  let pltsWakeLock = null;
+let pltsKeepAliveTimer = null;
 
-    const defVid = document.getElementById('default-bg-vid');
-    const custVid = document.getElementById('custom-bg-vid');
-    if (defVid && defVid.style.display !== 'none') defVid.pause();
-    if (custVid && custVid.style.display !== 'none') custVid.pause();
+function isMobileDeviceCheck() {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
+}
+
+async function aktifkanLayarTetapNyala() {
+  try {
+    if ('wakeLock' in navigator && !pltsWakeLock) {
+      pltsWakeLock = await navigator.wakeLock.request('screen');
+      pltsWakeLock.addEventListener('release', () => { pltsWakeLock = null; });
+    }
+  } catch (e) {}
+}
+
+function matikanLayarTetapNyala() {
+  if (pltsWakeLock) {
+    pltsWakeLock.release().catch(() => {});
+    pltsWakeLock = null;
+  }
+}
+
+function bersihkanSemuaDataBaterai() {
+  Object.keys(cardTimers).forEach(k => {
+    clearTimeout(cardTimers[k]);
+    delete cardTimers[k];
+  });
+  batteries = [];
+  if (typeof pendingCardUpdates !== 'undefined') pendingCardUpdates.clear();
+  updateSummary();
+  updateConnectionCount();
+  perbaruiAnimasiDiagram();
+}
+
+function putuskanKoneksiMqttMobile() {
+  if (pltsKeepAliveTimer) {
+    clearInterval(pltsKeepAliveTimer);
+    pltsKeepAliveTimer = null;
+  }
+  if (typeof failoverTimer !== 'undefined' && failoverTimer) clearTimeout(failoverTimer);
+  if (typeof dataWatchdogTimer !== 'undefined' && dataWatchdogTimer) clearTimeout(dataWatchdogTimer);
+
+  multiMqttClients.forEach(c => { try { c.end(true); } catch (e) {} });
+  multiMqttClients = [];
+  serverOnlineMap = { 1: false, 2: false, 3: false, 4: false };
+  hasReceivedLoggerData = false;
+  if (typeof renderServerModalList === 'function') renderServerModalList();
+
+  bersihkanSemuaDataBaterai();
+  matikanLayarTetapNyala();
+}
+
+function bukaModalDiagram() {
+  terapkanGambarDiagramPerangkat();
+  document.getElementById('modalDiagramPlts').classList.remove('hidden');
+
+  const defVid = document.getElementById('default-bg-vid');
+  const custVid = document.getElementById('custom-bg-vid');
+  if (defVid && defVid.style.display !== 'none') defVid.pause();
+  if (custVid && custVid.style.display !== 'none') custVid.pause();
+
+  if (isMobileDeviceCheck()) {
+    aktifkanLayarTetapNyala();
+
+    // Sambungkan ulang MQTT otomatis saat modal PLTS dibuka di HP
+    const isConnected = multiMqttClients.some(c => c && c.connected);
+    if (!isConnected && currentActiveLogger) {
+      const savedIdx = parseInt(localStorage.getItem(`last_active_srv_${currentActiveLogger}`), 10);
+      const startIdx = (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < FOUR_SERVERS.length) ? savedIdx : 0;
+      connectSingleServerSequential(currentActiveLogger, startIdx);
+    }
+
+    // Kirim POLL1 terus-menerus setiap 10 detik selama modal PLTS terbuka di HP
+    if (pltsKeepAliveTimer) clearInterval(pltsKeepAliveTimer);
+    pltsKeepAliveTimer = setInterval(() => {
+      const modalDiag = document.getElementById('modalDiagramPlts');
+      if (modalDiag && !modalDiag.classList.contains('hidden') && !document.hidden) {
+        multiMqttClients.forEach(c => {
+          if (c && c.connected && currentActiveLogger) {
+            c.publish(`${currentActiveLogger}/seting`, "POLL1");
+          }
+        });
+      }
+    }, 10000);
   }
 
-  function tutupModalDiagram() {
-    document.getElementById('modalDiagramPlts').classList.add('hidden');
+  perbaruiAnimasiDiagram();
+}
 
-    const defVid = document.getElementById('default-bg-vid');
-    const custVid = document.getElementById('custom-bg-vid');
-    if (defVid && defVid.style.display !== 'none') defVid.play().catch(() => {});
-    if (custVid && custVid.style.display !== 'none') custVid.play().catch(() => {});
+function tutupModalDiagram() {
+  document.getElementById('modalDiagramPlts').classList.add('hidden');
+
+  if (isMobileDeviceCheck()) {
+    // Khusus HP: Langsung putus WebSocket & reset semua angka ke 0.00 saat modal PLTS ditutup
+    putuskanKoneksiMqttMobile();
   }
+
+  const defVid = document.getElementById('default-bg-vid');
+  const custVid = document.getElementById('custom-bg-vid');
+  if (defVid && defVid.style.display !== 'none') defVid.play().catch(() => {});
+  if (custVid && custVid.style.display !== 'none') custVid.play().catch(() => {});
+}
 
   setInterval(() => {
     const modalDiag = document.getElementById('modalDiagramPlts');
@@ -4658,20 +4742,32 @@ const origSetBatteryViewMode = setBatteryViewMode;
 <script>
   // Auto-Pause Video Latar & Render UI saat Layar Mati atau Pindah Tab
   document.addEventListener("visibilitychange", () => {
-    const defVid = document.getElementById("default-bg-vid");
-    const custVid = document.getElementById("custom-bg-vid");
-    if (document.hidden) {
-      if (defVid) defVid.pause();
-      if (custVid) custVid.pause();
-    } else {
-      if (defVid && defVid.style.display !== "none") defVid.play().catch(() => {});
-      if (custVid && custVid.style.display !== "none") custVid.play().catch(() => {});
-      if (typeof batteries !== "undefined" && batteries.length > 0) {
-        if (currentViewMode === "table") renderBatteryTable();
-        else if (currentViewMode === "card2") renderBatteryCard2();
-      }
+  const defVid = document.getElementById("default-bg-vid");
+  const custVid = document.getElementById("custom-bg-vid");
+  const modalDiag = document.getElementById("modalDiagramPlts");
+  const isPltsOpen = modalDiag && !modalDiag.classList.contains("hidden");
+
+  if (document.hidden) {
+    if (defVid) defVid.pause();
+    if (custVid) custVid.pause();
+
+    // Jika di HP dan user meninggalkan tab browser / mengunci layar, langsung putus & reset ke 0.00
+    if (isMobileDeviceCheck()) {
+      putuskanKoneksiMqttMobile();
     }
-  });
+  } else {
+    if (defVid && defVid.style.display !== "none") defVid.play().catch(() => {});
+    if (custVid && custVid.style.display !== "none") custVid.play().catch(() => {});
+
+    // Jika di HP dan user kembali ke browser saat modal PLTS masih terbuka, sambung ulang otomatis
+    if (isMobileDeviceCheck() && isPltsOpen && currentActiveLogger) {
+      aktifkanLayarTetapNyala();
+      const savedIdx = parseInt(localStorage.getItem(`last_active_srv_${currentActiveLogger}`), 10);
+      const startIdx = (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < FOUR_SERVERS.length) ? savedIdx : 0;
+      connectSingleServerSequential(currentActiveLogger, startIdx);
+    }
+  }
+});
 </script>
 
 <style>
