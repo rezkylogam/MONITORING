@@ -3024,40 +3024,46 @@ function updateModal() {
 
   <!-- Style Animasi Dinamis PLTS 3D & Tampilan Total Daya di Bawah TV untuk android dan iphone-->
 <style>
-  /* 1. Lintasan DC Panel Surya -> Inverter (Lurus Horizontal Mendatar) */
+  /* 1. Lintasan DC Panel Surya -> Inverter (Laptop/Pc) */
+  @media (min-width: 1024px) {
   @keyframes gerakDcSolar {
-    0%   { left: 26.8%; top: 52.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-    15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 38.2%; top: 52.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    0%   { left: 25.0%; top: 50.4%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    12%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    88%  { left: 38.8%; top: 50.4%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 39.5%; top: 50.4%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
 
-  /* 2. Lintasan Inverter -> Rumah (Horizontal -> Naik Vertikal -> Horizontal -> Turun Vertikal) */
   @keyframes gerakDcBeban {
-    0%   { left: 53.5%; top: 41.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-    10%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    24%  { left: 59.4%; top: 41.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    38%  { left: 59.4%; top: 34.8%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    78%  { left: 77.2%; top: 34.8%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    92%  { left: 77.2%; top: 47.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 77.2%; top: 49.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    0%   { left: 53.3%; top: 43.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    8%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    20%  { left: 57.6%; top: 43.8%; }
+    32%  { left: 57.6%; top: 48.2%; }
+    44%  { left: 62.3%; top: 48.2%; }
+    64%  { left: 62.3%; top: 30.2%; }
+    86%  { left: 79.4%; top: 30.2%; opacity: 1; }
+    95%  { left: 79.4%; top: 42.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 79.4%; top: 44.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
 
-  /* 3A. Lintasan DC Baterai CHARGING: Vertikal Turun (Inverter -> Baterai) */
   @keyframes gerakDcBattTurun {
-    0%   { left: 45.7%; top: 62.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    0%   { left: 46.15%; top: 61.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 45.7%; top: 76.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    85%  { left: 46.15%; top: 75.8%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 46.15%; top: 77.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
 
-  /* 3B. Lintasan DC Baterai DISCHARGING: Vertikal Naik (Baterai -> Inverter) */
   @keyframes gerakDcBattNaik {
-    0%   { left: 45.7%; top: 76.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    0%   { left: 46.15%; top: 77.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 45.7%; top: 62.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    85%  { left: 46.15%; top: 61.2%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 46.15%; top: 60.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
+
+  .anim-solar-dc   { animation: gerakDcSolar 3.8s linear infinite; }
+  .anim-dc-beban   { animation: gerakDcBeban 5.2s linear infinite; }
+  .anim-batt-turun { animation: gerakDcBattTurun 2.2s linear infinite; }
+  .anim-batt-naik  { animation: gerakDcBattNaik 2.2s linear infinite; }
+}
 
   .bulatan-aliran {
     position: absolute;
