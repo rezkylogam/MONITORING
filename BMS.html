@@ -1075,7 +1075,7 @@
     #btnViewTable, #btnViewCard, #btnViewCard2 { font-size: 1.15rem !important; padding: 0.55rem 1.15rem !important; }
     .card2-box { padding: 1.35rem 1.5rem; }
 
-    /* Header Kartu (HUAWEI B1 2025 & Cycles) */
+    /* Header Kartu (HUAWEI U2 2025 & Cycles) */
     .card2-header-title { font-size: 1.05rem !important; }
     .card2-header-cycles { font-size: 0.95rem !important; }
 
@@ -1672,7 +1672,7 @@
     <div class="flex items-center justify-between px-6 py-4 border-b" style="background-color: #1c202b; border-color: #2d3343;">
       <div class="flex items-center gap-2.5">
         <span id="led-modal" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-        <h2 id="modalTitle" class="text-base font-bold tracking-wide text-white uppercase">HUAWEI B1 2025 #214</h2>
+        <h2 id="modalTitle" class="text-base font-bold tracking-wide text-white uppercase">HUAWEI U2 2025 #214</h2>
       </div>
       <button id="closeModal" class="text-slate-400 hover:text-white text-xl font-bold leading-none">
         <i class="fas fa-times"></i>
@@ -1850,7 +1850,7 @@
       card.dataset.typeBattery = batt.typeBattery;
       card.innerHTML = `
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-800">HUAWEI B1 2025 &nbsp; <span class="text-sm font-semibold text-gray-800">#${batt.addr}</span></h3>
+          <h3 class="text-lg font-semibold text-gray-800">HUAWEI U2 2025 &nbsp; <span class="text-sm font-semibold text-gray-800">#${batt.addr}</span></h3>
           <div class="led" id="led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}"></div>
         </div>
         <div class="mb-4">
@@ -2569,7 +2569,7 @@ function updateModal() {
   if (!batt) return;
 
   // Header
-  document.getElementById("modalTitle").innerHTML = `HUAWEI B1 2025 &nbsp;&nbsp; #${batt.addr}`;
+  document.getElementById("modalTitle").innerHTML = `HUAWEI U2 2025 &nbsp;&nbsp; #${batt.addr}`;
 
   // 1. Kapasitas & Kesehatan
   document.getElementById("modalSoc").textContent = `${batt.soc}%`;
@@ -3977,7 +3977,7 @@ function updateSingleCard2(batt) {
       '<div class="flex items-center justify-between mb-2 lg:mb-3">',
       '<div class="flex items-center gap-2">',
       `<div class="led" id="led-card2-${uid}" style="margin-left:0;"></div>`,
-      `<span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>`,
+      `<span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI U2 2025 #${batt.addr}</span>`,
       '</div>',
       `<span id="c2-cycles-${uid}" class="card2-header-cycles text-[11px] text-gray-400">Cycles: 0</span>`,
       '</div>',
