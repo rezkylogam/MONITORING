@@ -1261,7 +1261,7 @@
     
     <div class="mb-4 pr-6">
       <h2 class="text-xl sm:text-2xl font-bold mb-1 text-gray-900">⚙️ Pengaturan BMS Online</h2>
-      <p class="text-xs sm:text-sm text-gray-500">Kirim perintah konfigurasi langsung ke BMS Huawei via ESP32 & RS485.</p>
+      <p class="text-xs sm:text-sm text-gray-500">Kirim perintah konfigurasi langsung ke BMS Huawei via ESP8266 & RS485.</p>
     </div>
 
     <div id="settingFeedbackBox" class="hidden mb-4 p-3.5 rounded-xl text-sm font-semibold"></div>
@@ -1435,7 +1435,7 @@
         <span id="online-alarm-text" class="font-bold text-sm sm:text-base text-white">PERINGATAN TEGANGAN BATERAI!</span>
       </div>
       <button type="button" onclick="sendRemoteBuzzerCmd('MUTE_BUZZER')" class="bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition">
-        🔇 MUTE BUZZER ESP32
+        🔇 MUTE BUZZER ESP8266
       </button>
     </div>
     
@@ -1664,7 +1664,7 @@
   </div>
 </footer>
 
-<!-- Modal Detail Baterai (Tema Gelap Presisi seperti Lokal ESP32) -->
+<!-- Modal Detail Baterai (Tema Gelap Presisi seperti Lokal ESP8266) -->
 <div id="batteryModal" class="fixed inset-0 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
   <div class="w-full max-w-2xl rounded-xl border shadow-2xl overflow-hidden text-slate-200 flex flex-col max-h-[90vh]" style="background-color: #161922; border-color: #2d3343;">
     
@@ -2550,7 +2550,7 @@ if (cyclesElem) {
     }
 
     if (cmdType === "MUTE_BUZZER") {
-      alert(isPhoneAlarmMuted ? "Buzzer ESP32 & Suara HP DIBISUKAN (Muted)!" : "Suara Alarm DIAKTIFKAN kembali!");
+      alert(isPhoneAlarmMuted ? "Buzzer ESP8266 & Suara HP DIBISUKAN (Muted)!" : "Suara Alarm DIAKTIFKAN kembali!");
     }
   }
   
@@ -2940,7 +2940,7 @@ function updateModal() {
       return false;
     }
 
-    showSettingStatus(null, "⏳ Mengirim perintah ke ESP32...");
+    showSettingStatus(null, "⏳ Mengirim perintah ke ESP8266...");
     return true;
   }
 
