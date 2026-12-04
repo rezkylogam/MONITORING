@@ -3024,39 +3024,39 @@ function updateModal() {
 
   <!-- Style Animasi Dinamis PLTS 3D & Tampilan Total Daya di Bawah TV untuk android dan iphone-->
 <style>
-  /* 1. Lintasan DC Panel Surya -> Inverter */
+  /* 1. Lintasan DC Panel Surya -> Inverter (Lurus Horizontal Mendatar) */
   @keyframes gerakDcSolar {
-    0%   { left: 26.6%; top: 68.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-    10%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    32%  { left: 33.0%; top: 68.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    76%  { left: 33.0%; top: 39.2%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    90%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 38.8%; top: 39.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    0%   { left: 26.8%; top: 52.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 38.2%; top: 52.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
   }
 
-  /* 2. Lintasan Inverter -> Atap Rumah (Sesuai arah mouse ke kanan atas atap) */
+  /* 2. Lintasan Inverter -> Rumah (Horizontal -> Naik Vertikal -> Horizontal -> Turun Vertikal) */
   @keyframes gerakDcBeban {
-    0%   { left: 53.8%; top: 39.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    0%   { left: 53.5%; top: 41.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
     10%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    68%  { left: 77.8%; top: 39.2%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    88%  { left: 77.8%; top: 51.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 77.8%; top: 53.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    24%  { left: 59.4%; top: 41.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    38%  { left: 59.4%; top: 34.8%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    78%  { left: 77.2%; top: 34.8%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    92%  { left: 77.2%; top: 47.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 77.2%; top: 49.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
   }
 
   /* 3A. Lintasan DC Baterai CHARGING: Vertikal Turun (Inverter -> Baterai) */
   @keyframes gerakDcBattTurun {
-    0%   { left: 46.8%; top: 63.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    0%   { left: 45.7%; top: 62.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
     15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 46.8%; top: 78.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    100% { left: 45.7%; top: 76.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
   }
 
   /* 3B. Lintasan DC Baterai DISCHARGING: Vertikal Naik (Baterai -> Inverter) */
   @keyframes gerakDcBattNaik {
-    0%   { left: 46.8%; top: 78.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    0%   { left: 45.7%; top: 76.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
     15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 46.8%; top: 63.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    100% { left: 45.7%; top: 62.0%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
   }
 
   .bulatan-aliran {
