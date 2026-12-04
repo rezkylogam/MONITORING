@@ -3047,18 +3047,18 @@ function updateModal() {
 
   /* 3A. Inverter -> Baterai (CHARGING: Digeser ke kanan menjadi 46.75% agar pas di tengah pipa) */
   @keyframes gerakDcBattTurun {
-    0%   { left: 50.5%; top: 61.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    0%   { left: 50.25%; top: 61.5%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    85%  { left: 50.5%; top: 75.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 50.5%; top: 76.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    85%  { left: 50.25%; top: 75.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 50.25%; top: 76.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
 
   /* 3B. Baterai -> Inverter (DISCHARGING: Digeser ke kanan menjadi 46.75% agar pas di tengah pipa) */
   @keyframes gerakDcBattNaik {
-    0%   { left: 50.5%; top: 76.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    0%   { left: 50.25%; top: 76.8%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
     15%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    85%  { left: 50.5%; top: 61.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    100% { left: 50.5%; top: 60.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    85%  { left: 50.25%; top: 61.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { left: 50.25%; top: 60.2%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
   }
     
   .anim-solar-dc   { animation: gerakDcSolar 3.8s linear infinite; }
