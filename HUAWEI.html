@@ -2097,11 +2097,16 @@ function blinkUnitIndicators(batt) {
   const cardId = `card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}`;
   if (cardTimers[cardId]) clearTimeout(cardTimers[cardId]);
   cardTimers[cardId] = setTimeout(() => {
+    const modalDiag = document.getElementById('modalDiagramPlts');
+    if (modalDiag && !modalDiag.classList.contains('hidden')) {
+      blinkUnitIndicators(batt);
+      return;
+    }
     let c = document.getElementById(cardId);
     if (c) c.remove();
     removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
     delete cardTimers[cardId];
-  }, 30000);
+  }, 300000);
 }
 
 function scheduleSmoothUiUpdate() {
@@ -2113,9 +2118,13 @@ function scheduleSmoothUiUpdate() {
       const activeView = getActiveViewState();
 
       if (activeView === 'plts') {
+        updateSummary();
+        pendingCardUpdates.forEach((battData) => {
+          blinkUnitIndicators(battData);
+        });
         pendingCardUpdates.clear();
         if (typeof perbaruiAnimasiDiagram === 'function') perbaruiAnimasiDiagram();
-      } else if (activeView === 'detail15') {
+        } else if (activeView === 'detail15') {
         pendingCardUpdates.clear();
         updateModal();
       } else {
