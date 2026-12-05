@@ -3442,18 +3442,20 @@ function updateModal() {
       <!-- Garis Pipa Cabang Neon Biru (Khusus Mobile) -->
       <svg id="pipaCabangMobile" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10 lg:hidden">
         <defs>
-          <filter id="neonBlueGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="0.55" result="blur" />
+          <filter id="neonBlueGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="0.9" result="blur1" />
+            <feGaussianBlur stdDeviation="0.35" result="blur2" />
             <feMerge>
-              <feMergeNode in="blur" />
+              <feMergeNode in="blur1" />
+              <feMergeNode in="blur2" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
         </defs>
         
-        <g stroke="#38bdf8" stroke-width="0.85" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonBlueGlow)">
-          <!-- Garis cabang dari pipa vertikal Inverter-Baterai menuju kotak angka bawah -->
-          <polyline points="30.5,80.5 39.2,80.5" />
+        <g stroke="#38bdf8" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonBlueGlow)">
+          <!-- Garis cabang neon dari pipa vertikal Inverter-Baterai menuju kotak angka bawah -->
+          <polyline points="28.2,85.2 38.5,85.2" />
         </g>
       </svg>
       <!-- Matahari 3D Simetris (16 Gerigi Runcing) + 3 Panah Sinar Diagonal -->
@@ -4786,19 +4788,23 @@ const origSetBatteryViewMode = setBatteryViewMode;
     0%, 100% { opacity: 0.25; }
     50% { opacity: 1; }
   }
-    @media (max-width: 1023px) {
-    #nilaiInfoDcBawahTv {
-      top: 80.5% !important;
-      left: 46.5% !important;
+  @media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+    #modalDiagramPlts #nilaiInfoDcBawahTv.display-info-dc {
+      top: 85.2% !important;
+      left: 46.8% !important;
+      right: auto !important;
+      bottom: auto !important;
       transform: translate(-50%, -50%) !important;
-      width: 14.5% !important;
-      padding: 3px 4px !important;
-      border: 1.5px solid #38bdf8 !important;
-      border-radius: 4px !important;
-      background: rgba(6, 15, 30, 0.85) !important;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85), inset 0 0 6px rgba(56, 189, 248, 0.35) !important;
-      font-size: clamp(7px, 2.1vw, 9.5px) !important;
+      width: 16.5% !important;
+      height: auto !important;
+      padding: 4px 5px !important;
+      border: 2px solid #38bdf8 !important;
+      border-radius: 6px !important;
+      background: rgba(6, 15, 30, 0.90) !important;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.95), inset 0 0 8px rgba(56, 189, 248, 0.45) !important;
+      font-size: clamp(7.5px, 2.2vw, 10px) !important;
       line-height: 1.25 !important;
+      z-index: 20 !important;
     }
   }
 </style>
