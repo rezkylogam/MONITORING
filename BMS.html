@@ -3451,9 +3451,9 @@ function updateModal() {
           </filter>
         </defs>
         
-        <g stroke="#38bdf8" stroke-width="0.75" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <!-- 3. Garis ke Kolom Beban DC (Tengah) -->
-          <polyline points="59.5,57.3 59.5,53.2" />
+        <g stroke="#38bdf8" stroke-width="0.85" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonBlueGlow)">
+          <!-- Garis cabang dari pipa vertikal Inverter-Baterai menuju kotak angka bawah -->
+          <polyline points="30.5,80.5 39.2,80.5" />
         </g>
       </svg>
       <!-- Matahari 3D Simetris (16 Gerigi Runcing) + 3 Panah Sinar Diagonal -->
@@ -4785,6 +4785,21 @@ const origSetBatteryViewMode = setBatteryViewMode;
   @keyframes pulseDotLight {
     0%, 100% { opacity: 0.25; }
     50% { opacity: 1; }
+  }
+    @media (max-width: 1023px) {
+    #nilaiInfoDcBawahTv {
+      top: 80.5% !important;
+      left: 46.5% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 14.5% !important;
+      padding: 3px 4px !important;
+      border: 1.5px solid #38bdf8 !important;
+      border-radius: 4px !important;
+      background: rgba(6, 15, 30, 0.85) !important;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85), inset 0 0 6px rgba(56, 189, 248, 0.35) !important;
+      font-size: clamp(7px, 2.1vw, 9.5px) !important;
+      line-height: 1.25 !important;
+    }
   }
 </style>
 
