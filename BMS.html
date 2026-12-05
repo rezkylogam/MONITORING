@@ -3629,7 +3629,9 @@ function updateModal() {
       elDayaTv.textContent = dayaBebanAtauKeluar.toFixed(1) + " W";
     }
 
-    const tampilkanMatahari = modeCharge || (modeStandby && bateraiFull);
+    const jamSekarang = new Date().getHours();
+    const waktuSiang  = (jamSekarang >= 6 && jamSekarang < 18);
+    const tampilkanMatahari = modeCharge || (waktuSiang && modeStandby && bateraiFull);
 
     const elMatahari = document.getElementById('elemenMatahari');
     const elDcSolar  = document.getElementById('bulatanDcSolar');
