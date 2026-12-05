@@ -3439,25 +3439,19 @@ function updateModal() {
         <div id="diag-clock-date" class="text-[10px] sm:text-xs font-semibold text-sky-300 leading-tight">Memuat tanggal...</div>
         <div id="diag-clock-time" class="text-xs sm:text-base font-extrabold text-white font-mono tracking-wider leading-tight mt-0.5">00:00:00</div>
       </div>
-      <!-- Garis Pipa Cabang Neon Biru (Khusus Mobile) -->
-      <svg id="pipaCabangMobile" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10 lg:hidden">
-        <defs>
-          <filter id="neonBlueGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="0.9" result="blur1" />
-            <feGaussianBlur stdDeviation="0.35" result="blur2" />
-            <feMerge>
-              <feMergeNode in="blur1" />
-              <feMergeNode in="blur2" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        
-        <g stroke="#38bdf8" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonBlueGlow)">
-          <!-- Garis cabang neon dari pipa vertikal Inverter-Baterai menuju kotak angka bawah -->
-          <polyline points="28.2,85.2 38.5,85.2" />
-        </g>
-      </svg>
+      <!-- Garis Pipa Cabang Neon Biru (Khusus Mobile - Anti Hilang di Android & iPhone) -->
+      <div id="pipaCabangMobile" class="lg:hidden pointer-events-none" style="
+        position: absolute;
+        left: 27.6%;
+        top: 85.2%;
+        width: 10.0%;
+        height: 4px;
+        transform: translateY(-50%);
+        background: linear-gradient(90deg, #7dd3fc 0%, #38bdf8 100%);
+        border-radius: 999px;
+        box-shadow: 0 0 8px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.95);
+        z-index: 18;
+      "></div>
       <!-- Matahari 3D Simetris (16 Gerigi Runcing) + 3 Panah Sinar Diagonal -->
         <div id="elemenMatahari" class="ikon-matahari-plts hidden">
          <svg viewBox="-25 -10 245 215" class="w-full h-full overflow-visible" xmlns="http://w3.org">
