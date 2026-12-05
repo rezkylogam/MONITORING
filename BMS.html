@@ -2101,7 +2101,7 @@ function blinkUnitIndicators(batt) {
     if (c) c.remove();
     removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
     delete cardTimers[cardId];
-  }, 30000);
+  }, 300000);
 }
 
 function scheduleSmoothUiUpdate() {
@@ -2391,7 +2391,7 @@ if (cyclesElem) {
         removeBatteryFromArray(batt.loggerId, batt.typeBattery, batt.addr);
       }
       delete cardTimers[cardId];
-    }, 30000);
+    }, 300000);
 
     let currentCard = document.getElementById(cardId);
     if (currentCard) {
@@ -4376,7 +4376,7 @@ const origSetBatteryViewMode = setBatteryViewMode;
 
     const srv = FOUR_SERVERS[activeServerIndex];
     const randomClientId = `WebRezky_${loggerId.slice(-4)}_S${srv.id}_${Math.random().toString(16).substring(2, 10)}`;
-    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 0, connectTimeout: 3500 };
+    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 3000, connectTimeout: 4000 };
     if (srv.user) { opts.username = srv.user; opts.password = srv.pass; }
 
     const mqttClient = mqtt.connect(srv.url, opts);
@@ -4410,6 +4410,12 @@ const origSetBatteryViewMode = setBatteryViewMode;
       mqttClient.subscribe(`sysMon/${loggerId}/info`);
       mqttClient.subscribe(`sysMon/${loggerId}/status`);
       mqttClient.publish(`${loggerId}/seting`, "POLL1");
+      if (window.globalPollInterval) clearInterval(window.globalPollInterval);
+      window.globalPollInterval = setInterval(() => {
+        if (!document.hidden && mqttClient && mqttClient.connected) {
+          mqttClient.publish(`${loggerId}/seting`, "POLL1");
+        }
+      }, 12000);
 
       // Watchdog data dipercepat menjadi 3.5 detik
       dataWatchdogTimer = setTimeout(() => {
@@ -4417,10 +4423,6 @@ const origSetBatteryViewMode = setBatteryViewMode;
           switchToNextServer();
         }
       }, 3500);
-    });
-
-    mqttClient.on("close", () => {
-      if (serverOnlineMap[srv.id]) switchToNextServer();
     });
 
     mqttClient.on("error", () => {
