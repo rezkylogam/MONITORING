@@ -3623,8 +3623,8 @@ function updateModal() {
       localStorage.setItem('plts_charge_kwh', kwhChargeHariIni.toString());
     }
 
-    const arusBebanAtauKeluar = Math.abs(arusBms);
-    const dayaBebanAtauKeluar = Math.abs(dayaBms);
+    const arusBebanAtauKeluar = arusBms;
+    const dayaBebanAtauKeluar = dayaBms;
 
     const elKolom3Beban = document.getElementById('nilaiInfoDcBawahTv');
     const elDayaTv      = document.getElementById('nilaiDayaBawahTv');
