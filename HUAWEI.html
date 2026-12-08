@@ -3738,11 +3738,11 @@ function updateModal() {
     const isMobileMode  = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
 
     if (elKolom3Beban) {
-      elKolom3Beban.innerHTML = `
-        <span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span>
-        <span style="color:#ffffff;">${arusBebanAkurat.toFixed(2)} A</span>
-        <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.45); width:100%; margin-top:3px; padding-top:3px;">${dayaBebanAkurat.toFixed(2)} W</span>
-      `;
+      elKolom3Beban.innerHTML =
+        `<span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span>` +
+        `<span style="color:#ffffff;">${arusBms.toFixed(2)} A</span>` +
+        `<span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.45); width:100%; margin-top:3px; padding-top:3px;">` +
+        `${dayaBms.toFixed(2)} W</span>`;
     }
     if (elDayaTv) {
       elDayaTv.textContent = dayaBebanAkurat.toFixed(1) + " W";
