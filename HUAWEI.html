@@ -3472,19 +3472,38 @@ function updateModal() {
           <polyline points="59.5,57.3 59.5,53.2" />
         </g>
       </svg>
-      <!-- Garis Pipa Cabang Neon Biru (Khusus Laptop / PC) -->
-      <div id="pipaCabangDesktop" class="hidden lg:block pointer-events-none" style="
-        position: absolute;
-        left: 50.25%;
-        top: 68.5%;
-        width: 4.5%;
-        height: 5px;
-        transform: translateY(-50%);
-        background: linear-gradient(90deg, #7dd3fc 0%, #38bdf8 100%);
-        border-radius: 999px;
-        box-shadow: 0 0 10px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.95);
-        z-index: 18;
-      "></div>
+      <!-- 3 Garis Pipa Cabang Neon Biru (Khusus Laptop / PC) -->
+      <div class="hidden lg:block pointer-events-none">
+        <!-- 1. Pipa Cabang ke Kotak Input PV (Kiri Atas) -->
+        <div style="
+          position: absolute; left: 24.8%; top: 31.5%;
+          width: 5px; height: 11.0%;
+          background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+          border-radius: 999px; z-index: 18;
+        "></div>
+
+        <!-- 2. Pipa Cabang ke Kotak Output MPPT (Kiri Bawah) -->
+        <div style="
+          position: absolute; left: 36.2%; top: 42.5%;
+          width: 5px; height: 26.0%;
+          background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+          border-radius: 999px; z-index: 18;
+        "></div>
+        <div style="
+          position: absolute; left: 31.8%; top: 68.5%;
+          width: 4.7%; height: 5px;
+          background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+          border-radius: 999px; z-index: 18;
+        "></div>
+
+        <!-- 3. Pipa Cabang ke Kotak Beban / Baterai (Tengah Bawah) -->
+        <div style="
+          position: absolute; left: 50.25%; top: 68.5%;
+          width: 4.5%; height: 5px; transform: translateY(-50%);
+          background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+          border-radius: 999px; z-index: 18;
+        "></div>
+      </div>
       <!-- Matahari 3D Simetris (16 Gerigi Runcing) + 3 Panah Sinar Diagonal -->
         <div id="elemenMatahari" class="ikon-matahari-plts hidden">
          <svg viewBox="-25 -10 245 215" class="w-full h-full overflow-visible" xmlns="http://w3.org">
@@ -3665,38 +3684,29 @@ function updateModal() {
   }
 
   function perbaruiTampilanArusMppt() {
-  const modalDiag = document.getElementById('modalDiagramPlts');
-  if (!modalDiag || modalDiag.classList.contains('hidden')) return; // Lewati render DOM jika modal tertutup
+    const modalDiag = document.getElementById('modalDiagramPlts');
+    if (!modalDiag || modalDiag.classList.contains('hidden')) return;
 
-  const mppt = hitungDataMpptAkurat();
-  const isMobileMode = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
-  const elKolom1Pv = document.getElementById('nilaiArusMppt');
-  const elKolom2Out = document.getElementById('nilaiDayaMppt');
+    const mppt = hitungDataMpptAkurat();
+    const elKolom1Pv = document.getElementById('nilaiArusMppt');
+    const elKolom2Out = document.getElementById('nilaiDayaMppt');
 
-  if (elKolom1Pv) {
-    if (isMobileMode) {
-      elKolom1Pv.innerHTML = `
-        <span style="color:#ffffff;">${mppt.avgVoltPv.toFixed(2)} V</span>
-        <span style="color:#ffffff;">${mppt.totalArusPv.toFixed(2)} A</span>
-        <span style="color:#fde047; border-top:1px solid rgba(250,204,21,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaPv.toFixed(2)} W</span>
-      `;
-    } else {
-      elKolom1Pv.textContent = mppt.totalArusPv.toFixed(2) + " A";
+    if (elKolom1Pv) {
+      elKolom1Pv.innerHTML =
+        `<span style="color:#ffffff;">${mppt.avgVoltPv.toFixed(2)} V</span>` +
+        `<span style="color:#ffffff;">${mppt.totalArusPv.toFixed(2)} A</span>` +
+        `<span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.45); width:100%; margin-top:3px; padding-top:3px;">` +
+        `${mppt.totalDayaPv.toFixed(2)} W</span>`;
+    }
+
+    if (elKolom2Out) {
+      elKolom2Out.innerHTML =
+        `<span style="color:#ffffff;">${mppt.avgVoltOutMppt.toFixed(2)} V</span>` +
+        `<span style="color:#ffffff;">${mppt.totalArusOutMppt.toFixed(2)} A</span>` +
+        `<span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.45); width:100%; margin-top:3px; padding-top:3px;">` +
+        `${mppt.totalDayaOutMppt.toFixed(2)} W</span>`;
     }
   }
-
-  if (elKolom2Out) {
-    if (isMobileMode) {
-      elKolom2Out.innerHTML = `
-        <span style="color:#ffffff;">${mppt.avgVoltOutMppt.toFixed(2)} V</span>
-        <span style="color:#ffffff;">${mppt.totalArusOutMppt.toFixed(2)} A</span>
-        <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${mppt.totalDayaOutMppt.toFixed(2)} W</span>
-      `;
-    } else {
-      elKolom2Out.textContent = mppt.totalDayaOutMppt.toFixed(2) + " W";
-    }
-  }
-}
 
   function perbaruiAnimasiDiagram() {
     const mppt = hitungDataMpptAkurat();
@@ -4829,10 +4839,10 @@ const origSetBatteryViewMode = setBatteryViewMode;
     50% { opacity: 1; }
   }
   @media (min-width: 1024px) {
-    /* Pindahkan kotak Tegangan, Arus & Daya ke samping pipa Inverter-Baterai */
+    /* Gaya Seragam untuk Ketiga Kotak (Tegangan, Arus, Daya) di Laptop / PC */
+    #modalDiagramPlts #nilaiArusMppt.display-arus-mppt,
+    #modalDiagramPlts #nilaiDayaMppt.display-daya-mppt,
     #modalDiagramPlts #nilaiInfoDcBawahTv.display-info-dc {
-      top: 68.5% !important;
-      left: 59.8% !important;
       right: auto !important;
       bottom: auto !important;
       transform: translate(-50%, -50%) !important;
@@ -4842,10 +4852,34 @@ const origSetBatteryViewMode = setBatteryViewMode;
       border: 2.5px solid #38bdf8 !important;
       border-radius: 10px !important;
       background: rgba(6, 15, 30, 0.90) !important;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.95), inset 0 0 10px rgba(56, 189, 248, 0.45) !important;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.95),
+                  inset 0 0 10px rgba(56, 189, 248, 0.45) !important;
       font-size: 1.35vw !important;
       line-height: 1.35 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
       z-index: 20 !important;
+    }
+
+    /* Posisi Kotak 1: Input PV (Di Atas Jalur Solar Panel) */
+    #modalDiagramPlts #nilaiArusMppt.display-arus-mppt {
+      top: 23.0% !important;
+      left: 24.8% !important;
+    }
+
+    /* Posisi Kotak 2: Output MPPT (Di Samping Kiri Jalur Inverter - Baterai) */
+    #modalDiagramPlts #nilaiDayaMppt.display-daya-mppt {
+      top: 68.5% !important;
+      left: 26.8% !important;
+    }
+
+    /* Posisi Kotak 3: Beban / Baterai (Di Samping Kanan Jalur Inverter - Baterai) */
+    #modalDiagramPlts #nilaiInfoDcBawahTv.display-info-dc {
+      top: 68.5% !important;
+      left: 59.8% !important;
     }
 
     /* Sembunyikan kotak daya terpisah di pojok kanan bawah TV */
