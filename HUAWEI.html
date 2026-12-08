@@ -3472,6 +3472,19 @@ function updateModal() {
           <polyline points="59.5,57.3 59.5,53.2" />
         </g>
       </svg>
+      <!-- Garis Pipa Cabang Neon Biru (Khusus Laptop / PC) -->
+      <div id="pipaCabangDesktop" class="hidden lg:block pointer-events-none" style="
+        position: absolute;
+        left: 50.25%;
+        top: 68.5%;
+        width: 4.5%;
+        height: 5px;
+        transform: translateY(-50%);
+        background: linear-gradient(90deg, #7dd3fc 0%, #38bdf8 100%);
+        border-radius: 999px;
+        box-shadow: 0 0 10px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.95);
+        z-index: 18;
+      "></div>
       <!-- Matahari 3D Simetris (16 Gerigi Runcing) + 3 Panah Sinar Diagonal -->
         <div id="elemenMatahari" class="ikon-matahari-plts hidden">
          <svg viewBox="-25 -10 245 215" class="w-full h-full overflow-visible" xmlns="http://w3.org">
@@ -3704,15 +3717,11 @@ function updateModal() {
     const isMobileMode  = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1023;
 
     if (elKolom3Beban) {
-      if (isMobileMode) {
-        elKolom3Beban.innerHTML = `
-          <span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span>
-          <span style="color:#ffffff;">${arusBebanAkurat.toFixed(2)} A</span>
-          <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.35); width:100%; margin-top:2px; padding-top:2px;">${dayaBebanAkurat.toFixed(2)} W</span>
-        `;
-      } else {
-        elKolom3Beban.innerHTML = `<span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span><span style="color:#ffffff;">${arusBebanAkurat.toFixed(2)} A</span>`;
-      }
+      elKolom3Beban.innerHTML = `
+        <span style="color:#ffffff;">${mppt.voltBms.toFixed(2)} V</span>
+        <span style="color:#ffffff;">${arusBebanAkurat.toFixed(2)} A</span>
+        <span style="color:#fde047; border-top:1px solid rgba(56,189,248,0.45); width:100%; margin-top:3px; padding-top:3px;">${dayaBebanAkurat.toFixed(2)} W</span>
+      `;
     }
     if (elDayaTv) {
       elDayaTv.textContent = dayaBebanAkurat.toFixed(1) + " W";
@@ -4818,6 +4827,31 @@ const origSetBatteryViewMode = setBatteryViewMode;
   @keyframes pulseDotLight {
     0%, 100% { opacity: 0.25; }
     50% { opacity: 1; }
+  }
+  @media (min-width: 1024px) {
+    /* Pindahkan kotak Tegangan, Arus & Daya ke samping pipa Inverter-Baterai */
+    #modalDiagramPlts #nilaiInfoDcBawahTv.display-info-dc {
+      top: 68.5% !important;
+      left: 59.8% !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) !important;
+      width: 10.5% !important;
+      height: auto !important;
+      padding: 8px 12px !important;
+      border: 2.5px solid #38bdf8 !important;
+      border-radius: 10px !important;
+      background: rgba(6, 15, 30, 0.90) !important;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.95), inset 0 0 10px rgba(56, 189, 248, 0.45) !important;
+      font-size: 1.35vw !important;
+      line-height: 1.35 !important;
+      z-index: 20 !important;
+    }
+
+    /* Sembunyikan kotak daya terpisah di pojok kanan bawah TV */
+    #modalDiagramPlts #nilaiDayaBawahTv.display-daya-tv {
+      display: none !important;
+    }
   }
 </style>
 
