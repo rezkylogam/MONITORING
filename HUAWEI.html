@@ -3343,18 +3343,18 @@ function updateModal() {
       text-align: center !important;
     }
 
-    /* Satu Kolom Utuh untuk Tegangan, Arus & Daya di Atas Jalur Beban DC */
+    /* Kotak Beban DC / Baterai di Samping Kanan Bawah Inverter (Khusus HP) */
     #modalDiagramPlts .display-info-dc {
-      left: 59.5% !important;
+      left: 44.5% !important;
       right: auto !important;
-      top: 46.5% !important;
-      width: 17.0% !important;
+      top: 73.5% !important;
+      width: 11.5% !important;
       height: auto !important;
-      transform: translate(-50%, 0) !important;
+      transform: translate(-50%, -50%) !important;
       background: rgba(15, 23, 42, 0.88) !important;
       border: 1.5px solid rgba(56, 189, 248, 0.75) !important;
       border-radius: 8px !important;
-      padding: 5px 6px !important;
+      padding: 4px 5px !important;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75) !important;
       font-size: 1.8vw !important;
       line-height: 1.25 !important;
@@ -3468,8 +3468,8 @@ function updateModal() {
           <!-- 2. Garis ke Kolom Output MPPT (Kiri Tengah) -->
           <polyline stroke-width="0.20" points="20.0,64.0 13.5,64.0 13.5,60.8" />
           
-          <!-- 3. Garis ke Kolom Beban DC (Tengah) -->
-          <polyline stroke-width="0.20" points="59.5,57.3 59.5,53.2" />
+          <!-- 3. Garis ke Kolom Beban DC (Kanan Bawah Inverter) -->
+          <polyline stroke-width="0.20" points="35.5,73.5 39.2,73.5" />
         </g>
       </svg>
       <!-- 3 Garis Pipa Cabang Neon Biru (Khusus Laptop / PC) -->
