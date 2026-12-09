@@ -2749,19 +2749,17 @@ function updateModal() {
 
     // 1. Cek apakah ada ID Logger dari URL Parameter
     if (id_logger !== undefined && id_logger.trim() !== "") {
-        localStorage.setItem("saved_id_logger", id_logger);
+        localStorage.setItem("rezky_bms_logger_id", id_logger.trim());
         startMQTT();
         updateConnectionCount();
-      
     } else {
         // 2. Jika tidak ada di URL, cek memori HP
-        let savedID = localStorage.getItem("saved_id_logger");
+        let savedID = localStorage.getItem("rezky_bms_logger_id");
 
         if (savedID && savedID.trim() !== "") {
             id_logger = savedID;
             startMQTT();
             updateConnectionCount();
-            
         } else {
             // 3. Jika benar-benar kosong, munculkan prompt
             let userInput = prompt("Masukkan ID Logger:");
@@ -2769,9 +2767,9 @@ function updateModal() {
                 alert("Error: Please reload and input a value!");
             } else {
                 id_logger = userInput.trim();
-                localStorage.setItem("saved_id_logger", id_logger);
+                localStorage.setItem("rezky_bms_logger_id", id_logger);
                 startMQTT();
-                updateConnectionCount();  
+                updateConnectionCount();
             }
           }
         }
