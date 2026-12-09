@@ -1275,22 +1275,22 @@
         <label class="block text-xs sm:text-sm font-bold text-gray-700 mb-1">Target Unit Baterai</label>
         <select id="setTargetAddr" class="w-full p-2.5 border border-gray-300 rounded-xl text-sm sm:text-base bg-white">
           <option value="0">Semua Baterai Online</option>
-          <option value="214">ZTE #1</option>
-          <option value="215">ZTE #2</option>
-          <option value="216">ZTE #3</option>
-          <option value="217">ZTE #4</option>
-          <option value="218">ZTE #5</option>
-          <option value="219">ZTE #6</option>
-          <option value="220">ZTE #7</option>
-          <option value="221">ZTE #8</option>
-          <option value="224">ZTE #9</option>
-          <option value="225">ZTE #10</option>
-          <option value="226">ZTE #11</option>
-          <option value="227">ZTE #12</option>
-          <option value="228">ZTE #13</option>
-          <option value="229">ZTE #14</option>
-          <option value="230">ZTE #15</option>
-          <option value="231">ZTE #16</option>
+          <option value="231">ZTE #1</option>
+          <option value="232">ZTE #2</option>
+          <option value="233">ZTE #3</option>
+          <option value="234">ZTE #4</option>
+          <option value="235">ZTE #5</option>
+          <option value="236">ZTE #6</option>
+          <option value="237">ZTE #7</option>
+          <option value="238">ZTE #8</option>
+          <option value="239">ZTE #9</option>
+          <option value="240">ZTE #10</option>
+          <option value="241">ZTE #11</option>
+          <option value="242">ZTE #12</option>
+          <option value="243">ZTE #13</option>
+          <option value="244">ZTE #14</option>
+          <option value="245">ZTE #15</option>
+          <option value="246">ZTE #16</option>
         </select>
       </div>
       <div>
@@ -1804,6 +1804,10 @@
   let timer_poll;
   let xxx;
   const cardTimers = {};
+  function formatZteId(addr) {
+  let num = parseInt(addr);
+  return num >= 231 ? (num - 230) : num;
+}
   
   // Fungsi untuk mengurutkan baterai berdasarkan typeBattery dan address
   function sortBatteries() {
@@ -1854,7 +1858,7 @@
       card.dataset.typeBattery = batt.typeBattery;
       card.innerHTML = `
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-800">ZTE &nbsp; <span class="text-sm font-semibold text-gray-800">#${batt.addr}</span></h3>
+          <h3 class="text-lg font-semibold text-gray-800">ZTE &nbsp; <span class="text-sm font-semibold text-gray-800">#${formatZteId(batt.addr)}</span></h3>
           <div class="led" id="led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}"></div>
         </div>
         <div class="mb-4">
@@ -2515,28 +2519,28 @@ if (cyclesElem) {
 
     if (state === "HIGH") {
       banner.classList.add("bg-red-950/90", "border-red-500");
-      txt.textContent = `BAHAYA: Tegangan Tinggi (>= 54.7V) pada Unit #${unitId}!`;
+      txt.textContent = `BAHAYA: Tegangan Tinggi (>= 54.7V) pada Unit #${formatZteId(unitId)}!`;
       if (!isPhoneAlarmMuted && now - lastPhoneBeepTime > 3000) {
         lastPhoneBeepTime = now;
         playPhoneBeep(1100, 200, 3);
       }
     } else if (state === "LOW_CRIT") {
       banner.classList.add("bg-red-950/90", "border-red-500");
-      txt.textContent = `BAHAYA: Tegangan Kritis (<= 48.0V) pada Unit #${unitId}!`;
+      txt.textContent = `BAHAYA: Tegangan Kritis (<= 48.0V) pada Unit #${formatZteId(unitId)}!`;
       if (!isPhoneAlarmMuted && now - lastPhoneBeepTime > 2500) {
         lastPhoneBeepTime = now;
         playPhoneBeep(980, 180, 3);
       }
     } else if (state === "LOW_WARN") {
       banner.classList.add("bg-amber-950/90", "border-amber-500");
-      txt.textContent = `PERINGATAN: Tegangan Rendah (<= 48.4V) pada Unit #${unitId}!`;
+      txt.textContent = `PERINGATAN: Tegangan Rendah (<= 48.4V) pada Unit #${formatZteId(unitId)}!`;
       if (!isPhoneAlarmMuted && now - lastPhoneBeepTime > 5000) {
         lastPhoneBeepTime = now;
         playPhoneBeep(750, 220, 2);
       }
     } else if (state === "FULL") {
       banner.classList.add("bg-emerald-950/90", "border-emerald-500");
-      txt.textContent = `INFO: Baterai Penuh (>= 53.0V) pada Unit #${unitId}!`;
+      txt.textContent = `INFO: Baterai Penuh (>= 53.0V) pada Unit #${formatZteId(unitId)}!`;
       if (!isPhoneAlarmMuted && now - lastPhoneBeepTime > 8000) {
         lastPhoneBeepTime = now;
         playPhoneBeep(660, 250, 1);
@@ -2585,7 +2589,7 @@ function updateModal() {
   if (!batt) return;
 
   // Header
-  document.getElementById("modalTitle").innerHTML = `ZTE &nbsp;&nbsp; #${batt.addr}`;
+  document.getElementById("modalTitle").innerHTML = `ZTE &nbsp;&nbsp; #${formatZteId(batt.addr)}`;
 
   // 1. Kapasitas & Kesehatan
   document.getElementById("modalSoc").textContent = `${batt.soc}%`;
@@ -3934,7 +3938,7 @@ function updateSingleCard2(batt) {
       '<div class="flex items-center justify-between mb-2 lg:mb-3">',
       '<div class="flex items-center gap-2">',
       `<div class="led" id="led-card2-${uid}" style="margin-left:0;"></div>`,
-      `<span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">ZTE #${batt.addr}</span>`,
+      `<span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">ZTE #${formatZteId(batt.addr)}</span>`,
       '</div>',
       `<span id="c2-cycles-${uid}" class="card2-header-cycles text-[11px] text-gray-400">Cycles: 0</span>`,
       '</div>',
@@ -4085,7 +4089,7 @@ function updateSingleTableRow(batt) {
       `<div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></div>`,
       `<div id="tbl-soc-txt-${uid}" class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] tracking-wide">0.0</div>`,
       `</div></div>`,
-      `<div class="font-bold text-white text-xs sm:text-sm leading-tight">${batt.typeBattery} U2 2025 <span class="text-[11px] font-normal text-gray-300">#${batt.addr}</span></div>`,
+      <div class="font-bold text-white text-xs sm:text-sm leading-tight">ZTE <span class="text-[11px] font-normal text-gray-300">#${formatZteId(batt.addr)}</span></div>
       `<div id="tbl-meta-${uid}" class="text-[11px] text-gray-400 leading-tight">Diff: 0 mV · Cycles: --</div>`,
       `</div></td>`,
       `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-volt-${uid}" class="digital-3d-val neon-cyan-3d">0.00<span class="digital-3d-unit">V</span></span></td>`,
