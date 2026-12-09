@@ -3598,8 +3598,24 @@ function updateModal() {
 </div>
 
 <script>
-  let kwhChargeHariIni = parseFloat(localStorage.getItem('plts_charge_kwh')) || 0.0;
+  function getKwhStoragePrefix() {
+    const activeId = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
+      ? currentActiveLogger
+      : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "default");
+    return "plts_charge_" + (activeId || "default");
+  }
+
+  let kwhChargeHariIni = 0.0;
+  let kwhLoadedForId = "";
   let lastKwhCalcTime = Date.now();
+
+  function syncKwhFromStorage() {
+    const prefix = getKwhStoragePrefix();
+    if (kwhLoadedForId !== prefix) {
+      kwhLoadedForId = prefix;
+      kwhChargeHariIni = parseFloat(localStorage.getItem(prefix + "_kwh")) || 0.0;
+    }
+  }
 
   function perbaruiAnimasiDiagram() {
     const elVoltUtama  = document.getElementById('avg-voltage');
@@ -3616,12 +3632,14 @@ function updateModal() {
     const modeStandby = Math.abs(arusBms) <= 0.1;
     const bateraiFull = nilaiSocAngka >= 99.0;
 
+    syncKwhFromStorage();
+    const prefix = getKwhStoragePrefix();
     const now = Date.now();
     const deltaJam = (now - lastKwhCalcTime) / 3600000;
     lastKwhCalcTime = now;
     if (modeCharge && dayaBms > 0 && deltaJam < 0.05) {
       kwhChargeHariIni += (dayaBms / 1000) * deltaJam;
-      localStorage.setItem('plts_charge_kwh', kwhChargeHariIni.toString());
+      localStorage.setItem(prefix + '_kwh', kwhChargeHariIni.toString());
     }
 
     const arusBebanAtauKeluar = arusBms;
@@ -3814,14 +3832,16 @@ function tutupModalDiagram() {
   }, 1000);
 
   function updateProduksiChargeKwh() {
+    syncKwhFromStorage();
+    const prefix = getKwhStoragePrefix();
     const now = new Date();
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const savedDate = localStorage.getItem('plts_charge_date');
+    const savedDate = localStorage.getItem(prefix + '_date');
 
     if (savedDate !== todayKey) {
       kwhChargeHariIni = 0;
-      localStorage.setItem('plts_charge_date', todayKey);
-      localStorage.setItem('plts_charge_kwh', '0');
+      localStorage.setItem(prefix + '_date', todayKey);
+      localStorage.setItem(prefix + '_kwh', '0');
     }
 
     const elKwh = document.getElementById('produksiChargeKwh');
