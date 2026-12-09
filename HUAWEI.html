@@ -4463,6 +4463,8 @@ const origSetBatteryViewMode = setBatteryViewMode;
 
   let activeServerIndex = 0;
   let failoverTimer = null;
+  let dataWatchdogTimer = null;
+  let hasReceivedLoggerData = false;
 
   function renderServerModalList() {
     let onlineCount = 0;
@@ -4472,18 +4474,21 @@ const origSetBatteryViewMode = setBatteryViewMode;
       const isCurrentTarget = (idx === activeServerIndex);
       if (isOnline) onlineCount++;
 
-      let statusLabel = "Standby";
+      let statusLabel = "Standby (Klik untuk pindah)";
       let statusColor = "#94a3b8";
-      if (isOnline) {
-        statusLabel = "Online (Aktif)";
+      if (isOnline && hasReceivedLoggerData) {
+        statusLabel = "Online (Data Aktif)";
         statusColor = "#00e676";
+      } else if (isOnline) {
+        statusLabel = "Online (Menunggu Data...)";
+        statusColor = "#38bdf8";
       } else if (isCurrentTarget) {
         statusLabel = "Menghubungkan...";
         statusColor = "#facc15";
       }
 
       html += `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e222d; border:1px solid #2d3343; padding:16px 18px; border-radius:14px; font-size:19px;">
+        <div onclick="manualSwitchServer(${idx})" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; background:#1e222d; border:1px solid ${isCurrentTarget ? '#38bdf8' : '#2d3343'}; padding:16px 18px; border-radius:14px; font-size:19px;">
           <span><strong style="color:#38bdf8;">${srv.id}.</strong> ${srv.name}</span>
           <span style="color:${statusColor}; font-weight:800; font-size:19px;">
             ● ${statusLabel}
@@ -4497,11 +4502,18 @@ const origSetBatteryViewMode = setBatteryViewMode;
 
     if (badge) badge.innerText = onlineCount;
     if (summary) {
-      summary.innerText = onlineCount > 0
-        ? `Terhubung ke ${FOUR_SERVERS[activeServerIndex].name} (Mode Hemat Failover Berurutan).`
-        : `Mencoba menghubungkan ke ${FOUR_SERVERS[activeServerIndex].name}...`;
+      summary.innerText = (onlineCount > 0 && hasReceivedLoggerData)
+        ? `Terhubung & menerima data dari ${FOUR_SERVERS[activeServerIndex].name}.`
+        : (onlineCount > 0)
+          ? `Terhubung ke ${FOUR_SERVERS[activeServerIndex].name}, mencari data ESP8266...`
+          : `Mencoba menghubungkan ke ${FOUR_SERVERS[activeServerIndex].name}...`;
     }
     if (box) box.innerHTML = html;
+  }
+
+  function manualSwitchServer(idx) {
+    if (!currentActiveLogger) return;
+    connectSingleServerSequential(currentActiveLogger, idx);
   }
 
   function connectSingleServerSequential(loggerId, index) {
@@ -4509,8 +4521,12 @@ const origSetBatteryViewMode = setBatteryViewMode;
       clearTimeout(failoverTimer);
       failoverTimer = null;
     }
+    if (dataWatchdogTimer) {
+      clearTimeout(dataWatchdogTimer);
+      dataWatchdogTimer = null;
+    }
 
-    // Tutup koneksi sebelumnya agar hanya 1 server yang aktif
+    hasReceivedLoggerData = false;
     multiMqttClients.forEach(c => { try { c.end(true); } catch (e) {} });
     multiMqttClients = [];
     serverOnlineMap = { 1: false, 2: false, 3: false, 4: false };
@@ -4519,7 +4535,7 @@ const origSetBatteryViewMode = setBatteryViewMode;
 
     const srv = FOUR_SERVERS[activeServerIndex];
     const randomClientId = `WebRezky_${loggerId.slice(-4)}_S${srv.id}_${Math.random().toString(16).substring(2, 10)}`;
-    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 0, connectTimeout: 6000 };
+    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 3000, connectTimeout: 4000 };
     if (srv.user) { opts.username = srv.user; opts.password = srv.pass; }
 
     const mqttClient = mqtt.connect(srv.url, opts);
@@ -4529,19 +4545,20 @@ const origSetBatteryViewMode = setBatteryViewMode;
     const switchToNextServer = () => {
       if (switched) return;
       switched = true;
+      if (failoverTimer) { clearTimeout(failoverTimer); failoverTimer = null; }
+      if (dataWatchdogTimer) { clearTimeout(dataWatchdogTimer); dataWatchdogTimer = null; }
       serverOnlineMap[srv.id] = false;
       renderServerModalList();
       failoverTimer = setTimeout(() => {
         connectSingleServerSequential(loggerId, activeServerIndex + 1);
-      }, 1500);
+      }, 400);
     };
 
-    // Timeout jika server utama tidak merespons dalam 6 detik -> pindah ke server berikutnya
     failoverTimer = setTimeout(() => {
       if (!serverOnlineMap[srv.id]) {
         switchToNextServer();
       }
-    }, 6000);
+    }, 3500);
 
     mqttClient.on("connect", () => {
       if (failoverTimer) { clearTimeout(failoverTimer); failoverTimer = null; }
@@ -4551,10 +4568,18 @@ const origSetBatteryViewMode = setBatteryViewMode;
       mqttClient.subscribe(`sysMon/${loggerId}/info`);
       mqttClient.subscribe(`sysMon/${loggerId}/status`);
       mqttClient.publish(`${loggerId}/seting`, "POLL1");
-    });
+      if (window.globalPollInterval) clearInterval(window.globalPollInterval);
+      window.globalPollInterval = setInterval(() => {
+        if (!document.hidden && mqttClient && mqttClient.connected) {
+          mqttClient.publish(`${loggerId}/seting`, "POLL1");
+        }
+      }, 12000);
 
-    mqttClient.on("close", () => {
-      if (serverOnlineMap[srv.id]) switchToNextServer();
+      dataWatchdogTimer = setTimeout(() => {
+        if (!hasReceivedLoggerData) {
+          switchToNextServer();
+        }
+      }, 3500);
     });
 
     mqttClient.on("error", () => {
@@ -4562,6 +4587,13 @@ const origSetBatteryViewMode = setBatteryViewMode;
     });
 
     mqttClient.on("message", (topic, payload) => {
+      if (!hasReceivedLoggerData) {
+        hasReceivedLoggerData = true;
+        localStorage.setItem(`last_active_srv_${loggerId}`, activeServerIndex.toString());
+        if (dataWatchdogTimer) { clearTimeout(dataWatchdogTimer); dataWatchdogTimer = null; }
+        renderServerModalList();
+      }
+
       const msgStr = payload.toString();
       if (topic.endsWith("/info")) {
         const p = msgStr.split(",");
@@ -4585,7 +4617,9 @@ const origSetBatteryViewMode = setBatteryViewMode;
       openServerStatusModal();
       return;
     }
-    connectSingleServerSequential(loggerId, 0);
+    const savedSrvIdx = parseInt(localStorage.getItem(`last_active_srv_${loggerId}`), 10);
+    const startIndex = (!isNaN(savedSrvIdx) && savedSrvIdx >= 0 && savedSrvIdx < FOUR_SERVERS.length) ? savedSrvIdx : 0;
+    connectSingleServerSequential(loggerId, startIndex);
   }
 
     const BG_DB_NAME = "RezkyBMS_CustomBG_DB";
