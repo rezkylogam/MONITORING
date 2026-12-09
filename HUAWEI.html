@@ -1265,7 +1265,7 @@
     
     <div class="mb-4 pr-6">
       <h2 class="text-xl sm:text-2xl font-bold mb-1 text-gray-900">⚙️ Pengaturan BMS Online</h2>
-      <p class="text-xs sm:text-sm text-gray-500">Kirim perintah konfigurasi langsung ke BMS Huawei via ESP32 & RS485.</p>
+      <p class="text-xs sm:text-sm text-gray-500">Kirim perintah konfigurasi langsung ke BMS Huawei via ESP8266 & RS485.</p>
     </div>
 
     <div id="settingFeedbackBox" class="hidden mb-4 p-3.5 rounded-xl text-sm font-semibold"></div>
@@ -1439,7 +1439,7 @@
         <span id="online-alarm-text" class="font-bold text-sm sm:text-base text-white">PERINGATAN TEGANGAN BATERAI!</span>
       </div>
       <button type="button" onclick="sendRemoteBuzzerCmd('MUTE_BUZZER')" class="bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition">
-        🔇 MUTE BUZZER ESP32
+        🔇 MUTE BUZZER ESP8266
       </button>
     </div>
     
@@ -1668,7 +1668,7 @@
   </div>
 </footer>
 
-<!-- Modal Detail Baterai (Tema Gelap Presisi seperti Lokal ESP32) -->
+<!-- Modal Detail Baterai (Tema Gelap Presisi seperti Lokal ESP8266) -->
 <div id="batteryModal" class="fixed inset-0 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
   <div class="w-full max-w-2xl rounded-xl border shadow-2xl overflow-hidden text-slate-200 flex flex-col max-h-[90vh]" style="background-color: #161922; border-color: #2d3343;">
     
@@ -2563,7 +2563,7 @@ if (cyclesElem) {
     }
 
     if (cmdType === "MUTE_BUZZER") {
-      alert(isPhoneAlarmMuted ? "Buzzer ESP32 & Suara HP DIBISUKAN (Muted)!" : "Suara Alarm DIAKTIFKAN kembali!");
+      alert(isPhoneAlarmMuted ? "Buzzer ESP8266 & Suara HP DIBISUKAN (Muted)!" : "Suara Alarm DIAKTIFKAN kembali!");
     }
   }
   
@@ -2746,19 +2746,17 @@ function updateModal() {
 
     // 1. Cek apakah ada ID Logger dari URL Parameter
     if (id_logger !== undefined && id_logger.trim() !== "") {
-        localStorage.setItem("saved_id_logger", id_logger);
+        localStorage.setItem("rezky_bms_logger_id", id_logger.trim());
         startMQTT();
         updateConnectionCount();
-      
     } else {
         // 2. Jika tidak ada di URL, cek memori HP
-        let savedID = localStorage.getItem("saved_id_logger");
+        let savedID = localStorage.getItem("rezky_bms_logger_id");
 
         if (savedID && savedID.trim() !== "") {
             id_logger = savedID;
             startMQTT();
             updateConnectionCount();
-            
         } else {
             // 3. Jika benar-benar kosong, munculkan prompt
             let userInput = prompt("Masukkan ID Logger:");
@@ -2766,9 +2764,9 @@ function updateModal() {
                 alert("Error: Please reload and input a value!");
             } else {
                 id_logger = userInput.trim();
-                localStorage.setItem("saved_id_logger", id_logger);
+                localStorage.setItem("rezky_bms_logger_id", id_logger);
                 startMQTT();
-                updateConnectionCount();  
+                updateConnectionCount();
             }
           }
         }
@@ -2953,7 +2951,7 @@ function updateModal() {
       return false;
     }
 
-    showSettingStatus(null, "⏳ Mengirim perintah ke ESP32...");
+    showSettingStatus(null, "⏳ Mengirim perintah ke ESP8266...");
     return true;
   }
 
@@ -3699,9 +3697,19 @@ function updateModal() {
     const modalDiag = document.getElementById('modalDiagramPlts');
     if (!modalDiag || modalDiag.classList.contains('hidden')) return;
 
-    const mppt = hitungDataMpptAkurat();
     const elKolom1Pv = document.getElementById('nilaiArusMppt');
     const elKolom2Out = document.getElementById('nilaiDayaMppt');
+
+    if (!isOwnerMpptSystem()) {
+      if (elKolom1Pv) elKolom1Pv.style.display = 'none';
+      if (elKolom2Out) elKolom2Out.style.display = 'none';
+      return;
+    }
+
+    if (elKolom1Pv) elKolom1Pv.style.display = '';
+    if (elKolom2Out) elKolom2Out.style.display = '';
+
+    const mppt = hitungDataMpptAkurat();
 
     if (elKolom1Pv) {
       elKolom1Pv.innerHTML =
@@ -3849,79 +3857,122 @@ function updateModal() {
     }
   }, 1000);
 
+  // ID Logger pemilik sistem dengan 2 MPPT (Samoto & Techfine)
+  const OWNER_MPPT_LOGGER_ID = "1698154279";
+
+  function isOwnerMpptSystem() {
+    const activeId = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
+      ? currentActiveLogger
+      : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "");
+    return activeId === OWNER_MPPT_LOGGER_ID;
+  }
+
+  function getUserKwhPrefix() {
+    const activeId = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
+      ? currentActiveLogger
+      : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "default");
+    return "plts_huawei_" + (activeId || "default");
+  }
+
+  let kwhUserBms = 0.0;
+  let lastUserKwhTime = Date.now();
+
   function updateProduksiChargeKwh() {
     const now = new Date();
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const savedDate = localStorage.getItem('plts_charge_date');
 
-    if (savedDate !== todayKey) {
-      kwhSamoto = 0;
-      kwhTechfine = 0;
-      localStorage.setItem('plts_charge_date', todayKey);
-      localStorage.setItem('mppt_samoto_kwh', '0');
-      localStorage.setItem('mppt_techfine_kwh', '0');
-    }
+    if (isOwnerMpptSystem()) {
+      const savedDate = localStorage.getItem('plts_charge_date_' + OWNER_MPPT_LOGGER_ID);
+      if (savedDate !== todayKey) {
+        kwhSamoto = 0;
+        kwhTechfine = 0;
+        localStorage.setItem('plts_charge_date_' + OWNER_MPPT_LOGGER_ID, todayKey);
+        localStorage.setItem('mppt_samoto_kwh', '0');
+        localStorage.setItem('mppt_techfine_kwh', '0');
+      }
+      const totalKwh = kwhSamoto + kwhTechfine;
+      const elKwh = document.getElementById('produksiChargeKwh');
+      if (elKwh) {
+        elKwh.textContent = totalKwh.toFixed(3).replace('.', ',') + ' kWh';
+      }
+    } else {
+      const prefix = getUserKwhPrefix();
+      const savedDate = localStorage.getItem(prefix + '_date');
+      if (savedDate !== todayKey) {
+        kwhUserBms = 0;
+        localStorage.setItem(prefix + '_date', todayKey);
+        localStorage.setItem(prefix + '_kwh', '0');
+      } else {
+        kwhUserBms = parseFloat(localStorage.getItem(prefix + '_kwh')) || 0.0;
+      }
 
-    const totalKwh = kwhSamoto + kwhTechfine;
-    const elKwh = document.getElementById('produksiChargeKwh');
-    if (elKwh) {
-      elKwh.textContent = totalKwh.toFixed(3).replace('.', ',') + ' kWh';
+      const elArusUtama  = document.getElementById('total-current');
+      const elPowerUtama = document.getElementById('total-power');
+      const arusBms  = parseFloat(elArusUtama ? elArusUtama.textContent : "0") || 0;
+      const dayaBms  = parseFloat(elPowerUtama ? elPowerUtama.textContent : "0") || 0;
+
+      const deltaJam = (Date.now() - lastUserKwhTime) / 3600000;
+      lastUserKwhTime = Date.now();
+      if (arusBms > 0.1 && dayaBms > 0 && deltaJam < 0.05) {
+        kwhUserBms += (dayaBms / 1000) * deltaJam;
+        localStorage.setItem(prefix + '_kwh', kwhUserBms.toString());
+      }
+
+      const elKwh = document.getElementById('produksiChargeKwh');
+      if (elKwh) {
+        elKwh.textContent = kwhUserBms.toFixed(3).replace('.', ',') + ' kWh';
+      }
     }
   }
 
-  // Listener MQTT Presisi sesuai nama topik asli Samoto (14751036) & Techfine (9193904)
+  // Listener MQTT MPPT hanya aktif jika ID Logger adalah milik Anda (1698154279)
   (function initMpptEnergyMerge() {
-    const mpptClientId = "WebRezky_MPPT_Merge_" + Math.random().toString(16).substring(2, 8);
-    const mpptClient = mqtt.connect("wss://public:public@public.cloud.shiftr.io", {
-      clientId: mpptClientId,
-      clean: true,
-      reconnectPeriod: 4000
-    });
+    setTimeout(() => {
+      if (!isOwnerMpptSystem()) return;
 
-    mpptClient.on("connect", () => {
-      mpptClient.subscribe("14751036/#");
-      mpptClient.subscribe("9193904/#");
-    });
+      const mpptClientId = "WebRezky_MPPT_Merge_" + Math.random().toString(16).substring(2, 8);
+      const mpptClient = mqtt.connect("wss://public:public@public.cloud.shiftr.io", {
+        clientId: mpptClientId,
+        clean: true,
+        reconnectPeriod: 4000
+      });
 
-    mpptClient.on("message", (topic, payload) => {
-      const rawStr = payload.toString().trim();
-      const isSamoto = topic.startsWith("14751036/");
-      const isTechfine = topic.startsWith("9193904/");
-      if (!isSamoto && !isTechfine) return;
+      mpptClient.on("connect", () => {
+        mpptClient.subscribe("14751036/#");
+        mpptClient.subscribe("9193904/#");
+      });
 
-      // Ambil nama sensor di segmen terakhir topik (misal: vpv, pv, vbat, current, power, daye)
-      const sensorKey = topic.split('/').pop().toLowerCase();
-      const val = parseFloat(rawStr);
-      if (isNaN(val)) return;
+      mpptClient.on("message", (topic, payload) => {
+        if (!isOwnerMpptSystem()) return;
+        const rawStr = payload.toString().trim();
+        const isSamoto = topic.startsWith("14751036/");
+        const isTechfine = topic.startsWith("9193904/");
+        if (!isSamoto && !isTechfine) return;
 
-      // 1. Produksi Energi Harian ('daye' pada Samoto & Techfine)
-      if (sensorKey === "daye" || sensorKey === "kwh" || sensorKey === "e_day") {
-        if (isSamoto) { kwhSamoto = val; localStorage.setItem('mppt_samoto_kwh', val.toString()); }
-        else { kwhTechfine = val; localStorage.setItem('mppt_techfine_kwh', val.toString()); }
-        updateProduksiChargeKwh();
-      }
-      // 2. Tegangan Panel Surya ('vpv' pada Samoto, 'pv' atau 'vpv' pada Techfine)
-      else if (sensorKey === "vpv" || sensorKey === "pv") {
-        lastMpptUpdate = Date.now();
-        if (isSamoto) voltPvSamoto = val;
-        else voltPvTechfine = val;
-      }
-      // 3. Tegangan Output Baterai di Layar MPPT ('vbat' pada Samoto & Techfine -> 50.60 V)
-      else if (sensorKey === "vbat" || sensorKey === "bat") {
-        if (isSamoto) voltOutSamoto = val;
-        else voltOutTechfine = val;
-      }
-      // 4. Arus Output MPPT ('current' pada Samoto & Techfine)
-      else if (sensorKey === "current" || sensorKey === "curr") {
-        if (isSamoto) arusOutSamoto = val;
-        else arusOutTechfine = val;
-      }
-      // 5. Daya Output MPPT ('power' pada Samoto & Techfine)
-      else if (sensorKey === "power" || sensorKey === "daya") {
-        if (isSamoto) dayaOutSamoto = val;
-        else dayaOutTechfine = val;
-      }
-    });
+        const sensorKey = topic.split('/').pop().toLowerCase();
+        const val = parseFloat(rawStr);
+        if (isNaN(val)) return;
+
+        if (sensorKey === "daye" || sensorKey === "kwh" || sensorKey === "e_day") {
+          if (isSamoto) { kwhSamoto = val; localStorage.setItem('mppt_samoto_kwh', val.toString()); }
+          else { kwhTechfine = val; localStorage.setItem('mppt_techfine_kwh', val.toString()); }
+          updateProduksiChargeKwh();
+        } else if (sensorKey === "vpv" || sensorKey === "pv") {
+          lastMpptUpdate = Date.now();
+          if (isSamoto) voltPvSamoto = val;
+          else voltPvTechfine = val;
+        } else if (sensorKey === "vbat" || sensorKey === "bat") {
+          if (isSamoto) voltOutSamoto = val;
+          else voltOutTechfine = val;
+        } else if (sensorKey === "current" || sensorKey === "curr") {
+          if (isSamoto) arusOutSamoto = val;
+          else arusOutTechfine = val;
+        } else if (sensorKey === "power" || sensorKey === "daya") {
+          if (isSamoto) dayaOutSamoto = val;
+          else dayaOutTechfine = val;
+        }
+      });
+    }, 500);
   })();
 
   setInterval(updateProduksiChargeKwh, 1000);
