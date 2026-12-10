@@ -3514,7 +3514,7 @@ function updateModal() {
         <g stroke="#38bdf8" stroke-width="0.75" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <!-- 1. Garis ke Kolom Input PV (Kanan Atas) -->
           <polyline id="pipaMobPv" stroke-width="0.20" points="45.0,36.2 65.25,36.2 65.25,34.2" />
-
+          
           <!-- 2. Garis ke Kolom Output MPPT (Kiri Tengah) -->
           <polyline id="pipaMobOutMppt" stroke-width="0.20" points="20.0,64.0 13.5,64.0 13.5,60.8" />
           
@@ -3524,32 +3524,37 @@ function updateModal() {
       </svg>
       <!-- 3 Garis Pipa Cabang Neon Biru (Khusus Laptop / PC) -->
       <div class="hidden lg:block pointer-events-none">
-        <!-- 1. Pipa Cabang ke Kotak Input PV (Keluar Kanan Kotak -> Naik ke Bawah Permukaan Panel Surya) -->
-        <div style="
-          position: absolute; left: 16.0%; top: 77.0%;
-          width: 4.5%; height: 3.5px;
-          background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
-          border-radius: 999px; z-index: 18;
-        "></div>
-        <div style="
-          position: absolute; left: 20.3%; top: 56.5%;
-          width: 3.5px; height: 20.8%;
-          background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
-          border-radius: 999px; z-index: 18;
-        "></div>
-        <!-- 2. Pipa Cabang ke Kotak Output MPPT (Keluar Kanan Kotak -> Naik ke Inverter) -->
-        <div style="
-          position: absolute; left: 42.6%; top: 61.8%;
-          width: 2.8%; height: 3.5px;
-          background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
-          border-radius: 999px; z-index: 18;
-        "></div>
-        <div style="
-          position: absolute; left: 45.2%; top: 56.8%;
-          width: 4px; height: 5.3%;
-          background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
-          border-radius: 999px; z-index: 18;
-        "></div>
+        <!-- 1. Pipa Cabang ke Kotak Input PV -->
+        <div id="pipaCabangPv">
+          <div style="
+            position: absolute; left: 16.0%; top: 77.0%;
+            width: 4.5%; height: 3.5px;
+            background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+            border-radius: 999px; z-index: 18;
+          "></div>
+          <div style="
+            position: absolute; left: 20.3%; top: 56.5%;
+            width: 3.5px; height: 20.8%;
+            background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+            border-radius: 999px; z-index: 18;
+          "></div>
+        </div>
+
+        <!-- 2. Pipa Cabang ke Kotak Output MPPT -->
+        <div id="pipaCabangOutMppt">
+          <div style="
+            position: absolute; left: 42.6%; top: 61.8%;
+            width: 2.8%; height: 3.5px;
+            background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+            border-radius: 999px; z-index: 18;
+          "></div>
+          <div style="
+            position: absolute; left: 45.2%; top: 56.8%;
+            width: 4px; height: 5.3%;
+            background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+            border-radius: 999px; z-index: 18;
+          "></div>
+        </div>
 
         <!-- 3. Pipa Cabang Kotak Ketiga (Turun dari Bawah Kotak -> Belok Kiri ke Baterai) -->
         <div style="
