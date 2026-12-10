@@ -3701,13 +3701,25 @@ function updateModal() {
     const elKolom2Out = document.getElementById('nilaiDayaMppt');
 
     if (!isOwnerMpptSystem()) {
-      if (elKolom1Pv) elKolom1Pv.style.display = 'none';
-      if (elKolom2Out) elKolom2Out.style.display = 'none';
+      if (elKolom1Pv) {
+        elKolom1Pv.style.display = 'none';
+        if (elKolom1Pv.parentElement) elKolom1Pv.parentElement.style.display = 'none';
+      }
+      if (elKolom2Out) {
+        elKolom2Out.style.display = 'none';
+        if (elKolom2Out.parentElement) elKolom2Out.parentElement.style.display = 'none';
+      }
       return;
     }
 
-    if (elKolom1Pv) elKolom1Pv.style.display = '';
-    if (elKolom2Out) elKolom2Out.style.display = '';
+    if (elKolom1Pv) {
+      elKolom1Pv.style.display = '';
+      if (elKolom1Pv.parentElement) elKolom1Pv.parentElement.style.display = '';
+    }
+    if (elKolom2Out) {
+      elKolom2Out.style.display = '';
+      if (elKolom2Out.parentElement) elKolom2Out.parentElement.style.display = '';
+    }
 
     const mppt = hitungDataMpptAkurat();
 
