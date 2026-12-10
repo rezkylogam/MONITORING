@@ -1298,6 +1298,20 @@
         <input type="password" id="setSecurityPin" placeholder="Masukkan PIN" class="w-full p-2.5 border border-gray-300 rounded-xl text-sm sm:text-base bg-white">
       </div>
     </div>
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4">
+          <label class="block text-xs sm:text-sm font-bold text-gray-700 mb-1">Pilih Merek & Tipe Baterai (Otomatis Restart Modul)</label>
+          <div class="flex gap-2 items-center">
+            <select id="brandSelector" class="flex-1 p-2.5 border border-gray-300 rounded-xl text-sm font-bold bg-white text-gray-800">
+              <option value="HUAWEI">HUAWEI (ESM-48100B1 / U2)</option>
+              <option value="ZTE">ZTE (FB100B3 / R311 / R321 / R421)</option>
+              <option value="SHOTO">SHOTO SMARTLI</option>
+              <option value="SACRED">SACRED SUN</option>
+            </select>
+            <button type="button" onclick="changeBatteryBrand()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+              Simpan Merek
+            </button>
+          </div>
+        </div>
 
     <div class="flex gap-2 border-b border-gray-200 mb-4 overflow-x-auto pb-1">
       <button type="button" onclick="switchBmsTab('tabKontrol')" id="btn-tabKontrol" class="bms-tab-btn px-4 py-2 rounded-t-xl font-bold text-xs sm:text-sm bg-blue-600 text-white">
@@ -2912,6 +2926,43 @@ function updateModal() {
     }
     box.textContent = text;
   }
+  function applyBrandUiLabels(brand) {
+    const cleanBrand = (brand || "HUAWEI").toUpperCase();
+    const sel = document.getElementById("brandSelector");
+    if (sel) sel.value = cleanBrand;
+
+    document.title = `${cleanBrand} BMS MONITORING`;
+    document.querySelectorAll("h1, h2, .brand-title").forEach(el => {
+      if (el.textContent.includes("BMS MONITORING")) {
+        el.textContent = el.textContent.replace(/(HUAWEI|ZTE|SHOTO|SACRED)\s+BMS\s+MONITORING/i, `${cleanBrand} BMS MONITORING`);
+      }
+    });
+  }
+
+  function changeBatteryBrand() {
+    const sel = document.getElementById("brandSelector");
+    if (!sel) return;
+    const newBrand = sel.value;
+
+    const ok = publishSettingPayload({
+      cmd: "SET_BRAND",
+      brand: newBrand
+    });
+
+    if (ok) {
+      const loggerId = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
+        ? currentActiveLogger
+        : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "");
+      if (loggerId) localStorage.setItem(`selected_brand_${loggerId}`, newBrand);
+      applyBrandUiLabels(newBrand);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const lid = (typeof getTargetLoggerId === "function") ? getTargetLoggerId() : "";
+    const savedBrand = localStorage.getItem(`selected_brand_${lid}`) || "HUAWEI";
+    applyBrandUiLabels(savedBrand);
+  });
 
     function publishSettingPayload(payloadObj) {
     const pin = document.getElementById("setSecurityPin").value.trim();
