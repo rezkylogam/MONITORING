@@ -1252,6 +1252,7 @@
            <a id="modulInfoBtn" href="#" onclick="event.preventDefault(); openModulInfoModal();" class="block px-5 py-3.5 text-xl hover:bg-gray-100 font-bold text-gray-700">📡 Modul Info</a>
            <a id="serverStatusBtn" href="#" onclick="event.preventDefault(); openServerStatusModal();" class="block px-5 py-3.5 text-xl hover:bg-gray-100 font-bold text-emerald-600">🌐 Server (<span id="srv-online-count">0</span>/4)</a>
            <a id="bmsSettingBtn" href="#" class="block px-5 py-3.5 text-xl hover:bg-gray-100 font-bold text-blue-600">⚙ Setting BMS</a>
+           <a id="btnNightSyncDropdown" href="#" onclick="event.preventDefault(); toggleNightSyncDirect();" class="block px-5 py-3.5 text-xl hover:bg-gray-100 font-bold text-amber-600">🌙 Night Sync : <span id="nightSyncLabel" class="text-emerald-600">ON</span></a>
         </div>
       </div>
     </div>
@@ -2176,49 +2177,47 @@ function getDashboardScrambleKey() {
   return localStorage.getItem(`scramble_key_${lid}`) || "";
 }
 
-function saveDashboardScrambleKey() {
-  const inputEl = document.getElementById("inputScrambleKey");
-  if (!inputEl) return;
-  const newKey = inputEl.value.trim();
-  const pinEl = document.getElementById("bmsSettingPin");
-  const pinVal = pinEl ? pinEl.value.trim() : "";
+let isNightSyncOn = true;
+
+window.addEventListener("DOMContentLoaded", () => {
+  const lid = (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "default");
+  const saved = localStorage.getItem(`night_sync_${lid}`);
+  if (saved !== null) {
+    isNightSyncOn = (saved === "1");
+  }
+  updateNightSyncDropdownUI();
+});
+
+function updateNightSyncDropdownUI() {
+  const lbl = document.getElementById("nightSyncLabel");
+  if (!lbl) return;
+  if (isNightSyncOn) {
+    lbl.innerText = "ON";
+    lbl.className = "text-emerald-600";
+  } else {
+    lbl.innerText = "OFF";
+    lbl.className = "text-rose-600";
+  }
+}
+
+function toggleNightSyncDirect() {
+  isNightSyncOn = !isNightSyncOn;
+  updateNightSyncDropdownUI();
 
   const lid = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
     ? currentActiveLogger
     : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "default");
 
-  if (!pinVal) {
-    if (typeof showSettingStatus === "function") {
-      showSettingStatus(false, "Masukkan PIN Keamanan di bagian atas sebelum menyimpan kunci!");
-    }
-    return;
-  }
+  localStorage.setItem(`night_sync_${lid}`, isNightSyncOn ? "1" : "0");
 
-  // 1. Simpan ke memori browser lokal
-  if (newKey) {
-    localStorage.setItem(`scramble_key_${lid}`, newKey);
-  } else {
-    localStorage.removeItem(`scramble_key_${lid}`);
-  }
-
-  // 2. Kirim perintah sinkronisasi otomatis ke ESP8266/ESP32 via MQTT
   const payload = JSON.stringify({
-    cmd: "SET_SCRAMBLE",
-    flag: newKey ? 1 : 0,
-    key: newKey,
-    pin: pinVal
+    cmd: isNightSyncOn ? "NIGHT_SYNC_ON" : "NIGHT_SYNC_OFF"
   });
 
   if (typeof publishBmsCommand === "function") {
     publishBmsCommand(payload);
   } else if (typeof client !== "undefined" && client.connected) {
     client.publish(`${lid}/seting`, payload);
-  }
-
-  if (typeof showSettingStatus === "function") {
-    showSettingStatus(true, newKey
-      ? "🔐 Kunci Scramble disimpan & disinkronkan ke perangkat!"
-      : "🔓 Scramble dimatikan di browser & perangkat!");
   }
 }
 
