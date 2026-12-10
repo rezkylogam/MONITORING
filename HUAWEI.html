@@ -3513,10 +3513,10 @@ function updateModal() {
         
         <g stroke="#38bdf8" stroke-width="0.75" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <!-- 1. Garis ke Kolom Input PV (Kanan Atas) -->
-          <polyline stroke-width="0.20" points="45.0,36.2 65.25,36.2 65.25,34.2" />
-          
+          <polyline id="pipaMobPv" stroke-width="0.20" points="45.0,36.2 65.25,36.2 65.25,34.2" />
+
           <!-- 2. Garis ke Kolom Output MPPT (Kiri Tengah) -->
-          <polyline stroke-width="0.20" points="20.0,64.0 13.5,64.0 13.5,60.8" />
+          <polyline id="pipaMobOutMppt" stroke-width="0.20" points="20.0,64.0 13.5,64.0 13.5,60.8" />
           
           <!-- 3. Garis ke Kolom Beban DC (Dari Jalur Baterai ke Kotak Kanan) -->
           <polyline stroke-width="0.20" points="27.6,85.0 36.5,85.0" />
@@ -3750,27 +3750,29 @@ function updateModal() {
 
     const elKolom1Pv = document.getElementById('nilaiArusMppt');
     const elKolom2Out = document.getElementById('nilaiDayaMppt');
+    const pipa1 = document.getElementById('pipaCabangPv');
+    const pipa2 = document.getElementById('pipaCabangOutMppt');
+    const pipaMob1 = document.getElementById('pipaMobPv');
+    const pipaMob2 = document.getElementById('pipaMobOutMppt');
 
-    if (!isOwnerMpptSystem()) {
-      if (elKolom1Pv) {
-        elKolom1Pv.style.display = 'none';
-        if (elKolom1Pv.parentElement) elKolom1Pv.parentElement.style.display = 'none';
-      }
-      if (elKolom2Out) {
-        elKolom2Out.style.display = 'none';
-        if (elKolom2Out.parentElement) elKolom2Out.parentElement.style.display = 'none';
-      }
+    const hasMpptSensor = isOwnerMpptSystem();
+
+    if (!hasMpptSensor) {
+      if (elKolom1Pv) elKolom1Pv.style.setProperty('display', 'none', 'important');
+      if (elKolom2Out) elKolom2Out.style.setProperty('display', 'none', 'important');
+      if (pipa1) pipa1.style.display = 'none';
+      if (pipa2) pipa2.style.display = 'none';
+      if (pipaMob1) pipaMob1.style.display = 'none';
+      if (pipaMob2) pipaMob2.style.display = 'none';
       return;
     }
 
-    if (elKolom1Pv) {
-      elKolom1Pv.style.display = '';
-      if (elKolom1Pv.parentElement) elKolom1Pv.parentElement.style.display = '';
-    }
-    if (elKolom2Out) {
-      elKolom2Out.style.display = '';
-      if (elKolom2Out.parentElement) elKolom2Out.parentElement.style.display = '';
-    }
+    if (elKolom1Pv) elKolom1Pv.style.display = '';
+    if (elKolom2Out) elKolom2Out.style.display = '';
+    if (pipa1) pipa1.style.display = '';
+    if (pipa2) pipa2.style.display = '';
+    if (pipaMob1) pipaMob1.style.display = '';
+    if (pipaMob2) pipaMob2.style.display = '';
 
     const mppt = hitungDataMpptAkurat();
 
