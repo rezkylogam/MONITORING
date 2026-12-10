@@ -1427,10 +1427,18 @@
         <p class="text-xs text-gray-600 mb-3">Membuka penguncian Anti-Theft dan menonaktifkan sensor gerak/kemiringan Gyroscope agar baterai aman saat rak digeser.</p>
         <button type="button" onclick="unlockAntiTheft()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold py-3 px-4 rounded-xl shadow-sm">Buka Kunci Anti-Theft & Disable Gyroscope</button>
       </div>
-    </div>
 
-  </div>
-</div>
+      <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 shadow-sm">
+        <div class="text-xs font-bold text-indigo-800 uppercase mb-1">🔐 Kunci Dekripsi MQTT (Scramble)</div>
+        <p class="text-xs text-gray-600 mb-3">Samakan kata kunci ini dengan pengaturan <b>Kunci Scramble</b> pada halaman <code>/config</code> ESP8266. Kosongkan jika fitur Scramble dimatikan.</p>
+        <div class="flex gap-2">
+          <input type="text" id="inputScrambleKey" placeholder="Masukkan kunci scramble..." class="flex-1 p-2.5 border border-gray-300 rounded-xl text-sm bg-white text-gray-800">
+          <button type="button" onclick="saveDashboardScrambleKey()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+            Simpan Kunci
+          </button>
+        </div>
+      </div>
+    </div>
 
 <!-- Main content -->
 <main class="flex-1 p-4 sm:p-6 w-full">
@@ -2158,7 +2166,57 @@ function scheduleSmoothUiUpdate() {
   }, 600);
 }
   
-  function handleJSON(topic, message){
+function getDashboardScrambleKey() {
+  const lid = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
+    ? currentActiveLogger
+    : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "default");
+  return localStorage.getItem(`scramble_key_${lid}`) || "";
+}
+
+function saveDashboardScrambleKey() {
+  const inputEl = document.getElementById("inputScrambleKey");
+  if (!inputEl) return;
+  const newKey = inputEl.value.trim();
+  const lid = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
+    ? currentActiveLogger
+    : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "default");
+
+  if (newKey) {
+    localStorage.setItem(`scramble_key_${lid}`, newKey);
+    if (typeof showSettingStatus === "function") {
+      showSettingStatus(true, "🔐 Kunci dekripsi Scramble disimpan di browser!");
+    }
+  } else {
+    localStorage.removeItem(`scramble_key_${lid}`);
+    if (typeof showSettingStatus === "function") {
+      showSettingStatus(true, "🔓 Kunci Scramble dikosongkan (Mode JSON Polos).");
+    }
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const inputEl = document.getElementById("inputScrambleKey");
+  if (inputEl) inputEl.value = getDashboardScrambleKey();
+});
+
+function unscrambleMqttPayload(rawStr) {
+  const activeKey = getDashboardScrambleKey();
+  if (!activeKey || rawStr.trim().startsWith("{")) return rawStr;
+  try {
+    const binStr = atob(rawStr.trim());
+    const keyLen = activeKey.length;
+    let decoded = "";
+    for (let i = 0; i < binStr.length; i++) {
+      const keyByte = activeKey.charCodeAt(i % keyLen) ^ (i & 0xFF);
+      decoded += String.fromCharCode(binStr.charCodeAt(i) ^ keyByte);
+    }
+    return decoded;
+  } catch (e) {
+    return rawStr;
+  }
+}
+
+function handleJSON(topic, message){
     if(topic == "sysMon/"+xxx[0]+"/info/" || topic == "sysMon/"+xxx[0]+"/info" ){
       let a = message.toString().split(",");
       document.getElementById("network_ip").innerText = "IP Address: " + a[0];
@@ -2176,7 +2234,8 @@ function scheduleSmoothUiUpdate() {
     } else {
 
       try {
-        const raw = JSON.parse(message.toString());
+        const cleanJsonStr = unscrambleMqttPayload(message.toString());
+        const raw = JSON.parse(cleanJsonStr);
         const batt = normalizeFromMqtt(raw, topic);
         const idx = batteries.findIndex(b => b.loggerId === batt.loggerId && b.addr === batt.addr && b.typeBattery === batt.typeBattery);
         if (idx >= 0) { 
