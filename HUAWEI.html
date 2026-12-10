@@ -2180,20 +2180,45 @@ function saveDashboardScrambleKey() {
   const inputEl = document.getElementById("inputScrambleKey");
   if (!inputEl) return;
   const newKey = inputEl.value.trim();
+  const pinEl = document.getElementById("bmsSettingPin");
+  const pinVal = pinEl ? pinEl.value.trim() : "";
+
   const lid = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
     ? currentActiveLogger
     : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "default");
 
+  if (!pinVal) {
+    if (typeof showSettingStatus === "function") {
+      showSettingStatus(false, "Masukkan PIN Keamanan di bagian atas sebelum menyimpan kunci!");
+    }
+    return;
+  }
+
+  // 1. Simpan ke memori browser lokal
   if (newKey) {
     localStorage.setItem(`scramble_key_${lid}`, newKey);
-    if (typeof showSettingStatus === "function") {
-      showSettingStatus(true, "🔐 Kunci dekripsi Scramble disimpan di browser!");
-    }
   } else {
     localStorage.removeItem(`scramble_key_${lid}`);
-    if (typeof showSettingStatus === "function") {
-      showSettingStatus(true, "🔓 Kunci Scramble dikosongkan (Mode JSON Polos).");
-    }
+  }
+
+  // 2. Kirim perintah sinkronisasi otomatis ke ESP8266/ESP32 via MQTT
+  const payload = JSON.stringify({
+    cmd: "SET_SCRAMBLE",
+    flag: newKey ? 1 : 0,
+    key: newKey,
+    pin: pinVal
+  });
+
+  if (typeof publishBmsCommand === "function") {
+    publishBmsCommand(payload);
+  } else if (typeof client !== "undefined" && client.connected) {
+    client.publish(`${lid}/seting`, payload);
+  }
+
+  if (typeof showSettingStatus === "function") {
+    showSettingStatus(true, newKey
+      ? "🔐 Kunci Scramble disimpan & disinkronkan ke perangkat!"
+      : "🔓 Scramble dimatikan di browser & perangkat!");
   }
 }
 
