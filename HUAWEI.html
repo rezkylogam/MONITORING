@@ -1421,22 +1421,32 @@
       </div>
     </div>
 
-    <!-- TAB 3: NONAKTIFKAN KUNCI ANTI-THEFT & DISABLE GYROSCOPE -->
-    <div id="tabKeamanan" class="bms-tab-content hidden space-y-4">
-      <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 shadow-sm">
-        <div class="text-xs font-bold text-emerald-800 uppercase mb-1">🔓 Nonaktifkan Kunci Anti-Theft & Disable Gyroscope</div>
-        <p class="text-xs text-gray-600 mb-3">Membuka penguncian Anti-Theft dan menonaktifkan sensor gerak/kemiringan Gyroscope agar baterai aman saat rak digeser.</p>
-        <button type="button" onclick="unlockAntiTheft()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold py-3 px-4 rounded-xl shadow-sm">Buka Kunci Anti-Theft & Disable Gyroscope</button>
-      </div>
+    <!-- TAB 3: KEAMANAN, REMOTE UNLOCK & SCRAMBLE -->
+      <div id="tabKeamanan" class="bms-tab-content hidden space-y-4">
+        <div class="p-4 rounded-xl border border-sky-200 bg-sky-50/50 shadow-sm">
+          <div class="text-xs font-bold text-sky-900 uppercase mb-1">🛰️ Remote Unlock Menu Lokal ESP (Admin)</div>
+          <p class="text-xs text-gray-600 mb-3">Membuka sementara halaman <code>/config</code>, <code>/timer</code>, dan <code>/update</code> di jaringan lokal pembeli selama 15 menit tanpa membagikan PIN.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="sendRemoteAccessCmd('REMOTE_UNLOCK', 15)" class="bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl shadow-sm">🔓 Buka Akses Lokal (15 Menit)</button>
+            <button type="button" onclick="sendRemoteAccessCmd('REMOTE_LOCK', 0)" class="bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl shadow-sm">🔒 Kunci Kembali Sekarang</button>
+          </div>
+        </div>
 
-      <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 shadow-sm">
-        <div class="text-xs font-bold text-indigo-800 uppercase mb-1">🔐 Kunci Dekripsi MQTT (Scramble)</div>
-        <p class="text-xs text-gray-600 mb-3">Samakan kata kunci ini dengan pengaturan <b>Kunci Scramble</b> pada halaman <code>/config</code> ESP anda. Kosongkan jika fitur Scramble dimatikan.</p>
-        <div class="flex gap-2">
-          <input type="text" id="inputScrambleKey" placeholder="Masukkan kunci scramble..." class="flex-1 p-2.5 border border-gray-300 rounded-xl text-sm bg-white text-gray-800">
-          <button type="button" onclick="saveDashboardScrambleKey()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
-            Simpan Kunci
-          </button>
+        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 shadow-sm">
+          <div class="text-xs font-bold text-emerald-800 uppercase mb-1">🔓 Nonaktifkan Kunci Anti-Theft & Disable Gyroscope</div>
+          <p class="text-xs text-gray-600 mb-3">Membuka penguncian Anti-Theft dan menonaktifkan sensor gerak/kemiringan Gyroscope agar baterai aman saat rak digeser.</p>
+          <button type="button" onclick="unlockAntiTheft()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold py-3 px-4 rounded-xl shadow-sm">Buka Kunci Anti-Theft & Disable Gyroscope</button>
+        </div>
+
+        <div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 shadow-sm">
+          <div class="text-xs font-bold text-indigo-800 uppercase mb-1">🔐 Kunci Dekripsi MQTT (Scramble)</div>
+          <p class="text-xs text-gray-600 mb-3">Samakan kata kunci ini dengan pengaturan <b>Kunci Scramble</b> pada halaman <code>/config</code> ESP anda. Kosongkan jika fitur Scramble dimatikan.</p>
+          <div class="flex gap-2">
+            <input type="text" id="inputScrambleKey" placeholder="Masukkan kunci scramble..." class="flex-1 p-2.5 border border-gray-300 rounded-xl text-sm bg-white text-gray-800">
+            <button type="button" onclick="saveDashboardScrambleKey()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+              Simpan Kunci
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -5204,6 +5214,76 @@ const origSetBatteryViewMode = setBatteryViewMode;
       }
     });
   })();
+</script>
+  
+<script>
+(function(_0x9a1c, _0x4f2e) {
+  const _0x5b10 = [
+    0x72,0x65,0x7a,0x6b,0x79,0x6c,0x6f,0x67,0x61,0x6d,0x2e,0x67,0x69,0x74,0x68,0x75,0x62,0x2e,0x69,0x6f
+  ];
+  const _0x1d8a = (_0xarr) => _0xarr.map(_0xb => String.fromCharCode(_0xb)).join('');
+  const _0xallowed = _0x1d8a(_0x5b10);
+  const _0xhost = (window.location.hostname || '').toLowerCase();
+  const _0xproto = (window.location.protocol || '').toLowerCase();
+
+  function _0xlockScreen() {
+    try {
+      if (typeof multiMqttClients !== 'undefined') {
+        multiMqttClients.forEach(_0xc => { try { _0xc.end(true); } catch (_0xe) {} });
+      }
+      if (typeof client !== 'undefined' && client && client.end) client.end(true);
+    } catch (_0xe) {}
+    document.body.innerHTML =
+      '<div style="position:fixed;inset:0;background:#090d16;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:999999;font-family:sans-serif;">' +
+      '<div style="max-width:440px;background:#161922;border:2px solid #ef4444;border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.9);">' +
+      '<div style="font-size:46px;margin-bottom:10px;">⛔</div>' +
+      '<h2 style="color:#ef4444;font-size:20px;font-weight:800;margin:0 0 10px 0;">PERINGATAN HAK CIPTA</h2>' +
+      '<p style="color:#cbd5e1;font-size:14px;line-height:1.6;margin:0;">Aplikasi <b>BMS Monitoring System by Rezky Logam</b> dilindungi hak cipta dan tidak diizinkan untuk disalin, diunduh, atau dijalankan di luar server resmi.</p>' +
+      '</div></div>';
+  }
+
+  if (_0xproto === 'file:' || (_0xhost !== _0xallowed && !_0xhost.endsWith('.' + _0xallowed))) {
+    _0xlockScreen();
+    throw new Error('Unauthorized Domain');
+  }
+
+  document.addEventListener('contextmenu', function(_0xe) { _0xe.preventDefault(); });
+  document.addEventListener('keydown', function(_0xe) {
+    if (
+      _0xe.key === 'F12' ||
+      (_0xe.ctrlKey && _0xe.shiftKey && (_0xe.key === 'I' || _0xe.key === 'i' || _0xe.key === 'J' || _0xe.key === 'j' || _0xe.key === 'C' || _0xe.key === 'c')) ||
+      (_0xe.ctrlKey && (_0xe.key === 'U' || _0xe.key === 'u' || _0xe.key === 'S' || _0xe.key === 's'))
+    ) {
+      _0xe.preventDefault();
+      return false;
+    }
+  });
+
+  setInterval(function() {
+    if ((window.location.hostname || '').toLowerCase() !== _0xallowed) {
+      _0xlockScreen();
+    }
+  }, 4000);
+})();
+
+function sendRemoteAccessCmd(cmdType, durasiMenit) {
+  if (typeof publishSettingPayload !== 'function') return;
+  const payload = { cmd: cmdType };
+  if (durasiMenit > 0) payload.durasi = durasiMenit;
+  publishSettingPayload(payload);
+}
+
+function saveDashboardScrambleKey() {
+  const inputEl = document.getElementById('inputScrambleKey');
+  if (!inputEl) return;
+  const lid = (typeof currentActiveLogger !== 'undefined' && currentActiveLogger)
+    ? currentActiveLogger
+    : (typeof getTargetLoggerId === 'function' ? getTargetLoggerId() : 'default');
+  localStorage.setItem('scramble_key_' + lid, inputEl.value.trim());
+  if (typeof showSettingStatus === 'function') {
+    showSettingStatus(true, inputEl.value.trim() ? 'Kunci Scramble berhasil disimpan di browser!' : 'Kunci Scramble dikosongkan (Mode JSON Standar).');
+  }
+}
 </script>
 
 </body></html>
