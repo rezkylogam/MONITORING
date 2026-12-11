@@ -1890,7 +1890,7 @@
       card.dataset.typeBattery = batt.typeBattery;
       card.innerHTML = `
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-800">HUAWEI B1 2025 &nbsp; <span class="text-sm font-semibold text-gray-800">#${batt.addr}</span></h3>
+          <h3 class="text-lg font-semibold text-gray-800">${batt.typeBattery || 'HUAWEI'} &nbsp; <span class="text-sm font-semibold text-gray-800">#${batt.addr}</span></h3>
           <div class="led" id="led-card-${batt.loggerId}-${batt.typeBattery}-${batt.addr}"></div>
         </div>
         <div class="mb-4">
@@ -2692,7 +2692,7 @@ function updateModal() {
   if (!batt) return;
 
   // Header
-  document.getElementById("modalTitle").innerHTML = `HUAWEI B1 2025 &nbsp;&nbsp; #${batt.addr}`;
+  document.getElementById("modalTitle").innerHTML = `${batt.typeBattery || 'HUAWEI'} &nbsp;&nbsp; #${batt.addr}`;
 
   // 1. Kapasitas & Kesehatan
   document.getElementById("modalSoc").textContent = `${batt.soc}%`;
@@ -4245,7 +4245,7 @@ function updateSingleCard2(batt) {
       '<div class="flex items-center justify-between mb-2 lg:mb-3">',
       '<div class="flex items-center gap-2">',
       `<div class="led" id="led-card2-${uid}" style="margin-left:0;"></div>`,
-      `<span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">HUAWEI B1 2025 #${batt.addr}</span>`,
+      `<span class="card2-header-title text-xs font-bold tracking-wider text-gray-300 uppercase">${batt.typeBattery || 'HUAWEI'} #${batt.addr}</span>`,
       '</div>',
       `<span id="c2-cycles-${uid}" class="card2-header-cycles text-[11px] text-gray-400">Cycles: 0</span>`,
       '</div>',
@@ -4396,7 +4396,7 @@ function updateSingleTableRow(batt) {
       `<div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent pointer-events-none"></div>`,
       `<div id="tbl-soc-txt-${uid}" class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)] tracking-wide">0.0</div>`,
       `</div></div>`,
-      `<div class="font-bold text-white text-xs sm:text-sm leading-tight">${batt.typeBattery} B1 2025 <span class="text-[11px] font-normal text-gray-300">#${batt.addr}</span></div>`,
+      `<div class="font-bold text-white text-xs sm:text-sm leading-tight">${batt.typeBattery || 'HUAWEI'} <span class="text-[11px] font-normal text-gray-300">#${batt.addr}</span></div>`,
       `<div id="tbl-meta-${uid}" class="text-[11px] text-gray-400 leading-tight">Diff: 0 mV · Cycles: --</div>`,
       `</div></td>`,
       `<td class="py-3 px-3 whitespace-nowrap"><span id="tbl-volt-${uid}" class="digital-3d-val neon-cyan-3d">0.00<span class="digital-3d-unit">V</span></span></td>`,
