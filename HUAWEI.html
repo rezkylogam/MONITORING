@@ -4701,7 +4701,7 @@ const origSetBatteryViewMode = setBatteryViewMode;
 
     const srv = FOUR_SERVERS[activeServerIndex];
     const randomClientId = `WebRezky_${loggerId.slice(-4)}_S${srv.id}_${Math.random().toString(16).substring(2, 10)}`;
-    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 3000, connectTimeout: 4000 };
+    const opts = { clientId: randomClientId, clean: true, reconnectPeriod: 4000, connectTimeout: 8000 };
     if (srv.user) { opts.username = srv.user; opts.password = srv.pass; }
 
     const mqttClient = mqtt.connect(srv.url, opts);
@@ -4724,7 +4724,7 @@ const origSetBatteryViewMode = setBatteryViewMode;
       if (!serverOnlineMap[srv.id]) {
         switchToNextServer();
       }
-    }, 3500);
+    }, 8500);
 
     mqttClient.on("connect", () => {
       if (failoverTimer) { clearTimeout(failoverTimer); failoverTimer = null; }
@@ -4745,7 +4745,7 @@ const origSetBatteryViewMode = setBatteryViewMode;
         if (!hasReceivedLoggerData) {
           switchToNextServer();
         }
-      }, 3500);
+      }, 8500);
     });
 
     mqttClient.on("error", () => {
