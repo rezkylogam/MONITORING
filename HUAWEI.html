@@ -5342,22 +5342,24 @@ function saveDashboardScrambleKey() {
 }
 </script>
   
-<!-- MODAL KONFIRMASI RESET DAFTAR BATERAI (TANPA NAMA DOMAIN) -->
+<!-- MODAL KONFIRMASI RESET DAFTAR BATERAI (UKURAN BESAR & PROPORSIONAL) -->
 <div id="resetBattConfirmModal" onclick="if(event.target===this) tutupModalResetBatt()"
-     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#161922; border:1.5px solid #334155; border-radius:16px; padding:24px; width:400px; max-width:94vw; color:#f8fafc; box-shadow:0 20px 45px rgba(0,0,0,0.85); text-align:center;">
-    <div style="font-size:36px; margin-bottom:8px;">🔄</div>
-    <h3 id="resetBattModalTitle" style="margin:0 0 8px 0; font-size:18px; font-weight:800; color:#ffffff;">Reset Daftar Baterai</h3>
-    <p id="resetBattModalDesc" style="margin:0 0 20px 0; font-size:14px; color:#cbd5e1; line-height:1.5;">
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:9999; align-items:center; justify-content:center; padding:12px;">
+  <div style="background:#161922; border:2px solid #334155; border-radius:22px; padding:34px 30px; width:580px; max-width:95vw; color:#f8fafc; box-shadow:0 25px 55px rgba(0,0,0,0.9); text-align:center;">
+    <div style="font-size:52px; margin-bottom:12px; line-height:1;">🔄</div>
+    <h3 id="resetBattModalTitle" style="margin:0 0 12px 0; font-size:26px; font-weight:800; color:#ffffff; letter-spacing:0.3px;">
+      Reset Daftar Baterai
+    </h3>
+    <p id="resetBattModalDesc" style="margin:0 0 28px 0; font-size:19px; color:#cbd5e1; line-height:1.55;">
       Reset daftar baterai sekarang? Modul akan merestart dan memindai ulang baterai yang terpasang.
     </p>
-    <div id="resetBattModalBtns" style="display:flex; gap:10px; justify-content:center;">
+    <div id="resetBattModalBtns" style="display:flex; gap:14px; justify-content:center;">
       <button type="button" onclick="tutupModalResetBatt()"
-              style="flex:1; background:#334155; color:#e2e8f0; border:none; padding:10px 14px; border-radius:10px; font-size:14px; font-weight:bold; cursor:pointer;">
+              style="flex:1; background:#334155; color:#f1f5f9; border:none; padding:16px 20px; border-radius:14px; font-size:19px; font-weight:800; cursor:pointer;">
         Batal
       </button>
       <button type="button" onclick="eksekusiResetDaftarBaterai()"
-              style="flex:1; background:#2563eb; color:#ffffff; border:none; padding:10px 14px; border-radius:10px; font-size:14px; font-weight:bold; cursor:pointer;">
+              style="flex:1; background:#2563eb; color:#ffffff; border:none; padding:16px 20px; border-radius:14px; font-size:19px; font-weight:800; cursor:pointer;">
         OK
       </button>
     </div>
