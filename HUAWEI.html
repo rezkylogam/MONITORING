@@ -2233,14 +2233,34 @@ function toggleNightSyncDirect() {
 }
 
 function resetDaftarBaterai() {
-  if (!confirm("Reset daftar baterai sekarang? Modul akan merestart dan memindai ulang baterai yang terpasang.")) return;
+  closeGearDropdown();
+  const modal = document.getElementById("resetBattConfirmModal");
+  const title = document.getElementById("resetBattModalTitle");
+  const desc = document.getElementById("resetBattModalDesc");
+  const btns = document.getElementById("resetBattModalBtns");
 
+  if (!modal) return;
+  title.innerText = "Reset Daftar Baterai";
+  desc.innerText = "Reset daftar baterai sekarang? Modul akan merestart dan memindai ulang baterai yang terpasang.";
+  btns.style.display = "flex";
+  modal.style.display = "flex";
+}
+
+function tutupModalResetBatt() {
+  const modal = document.getElementById("resetBattConfirmModal");
+  if (modal) modal.style.display = "none";
+}
+
+function eksekusiResetDaftarBaterai() {
   const lid = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
     ? currentActiveLogger
     : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "");
 
   if (!lid || lid === "-") {
-    alert("ID Logger belum diatur!");
+    document.getElementById("resetBattModalTitle").innerText = "ID Logger Kosong";
+    document.getElementById("resetBattModalDesc").innerText = "ID Logger belum diatur!";
+    document.getElementById("resetBattModalBtns").style.display = "none";
+    setTimeout(tutupModalResetBatt, 2500);
     return;
   }
 
@@ -2254,7 +2274,6 @@ function resetDaftarBaterai() {
     client.publish(`${lid}/seting`, payload);
   }
 
-  // Kosongkan tampilan kartu baterai lama di dasbor langsung
   batteries = [];
   if (typeof reRenderAllCards === "function") reRenderAllCards();
   if (typeof renderBatteryCard2 === "function") renderBatteryCard2();
@@ -2262,8 +2281,10 @@ function resetDaftarBaterai() {
   if (typeof updateSummary === "function") updateSummary();
   if (typeof updateConnectionCount === "function") updateConnectionCount();
 
-  closeGearDropdown();
-  alert("Perintah Reset Daftar Baterai terkirim ! Modul sedang memindai ulang unit yang terpasang...");
+  document.getElementById("resetBattModalTitle").innerText = "✅ Perintah Terkirim";
+  document.getElementById("resetBattModalDesc").innerText = "Modul sedang merestart dan memindai ulang unit baterai yang terpasang...";
+  document.getElementById("resetBattModalBtns").style.display = "none";
+  setTimeout(tutupModalResetBatt, 3000);
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -5320,5 +5341,27 @@ function saveDashboardScrambleKey() {
   }
 }
 </script>
+  
+<!-- MODAL KONFIRMASI RESET DAFTAR BATERAI (TANPA NAMA DOMAIN) -->
+<div id="resetBattConfirmModal" onclick="if(event.target===this) tutupModalResetBatt()"
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#161922; border:1.5px solid #334155; border-radius:16px; padding:24px; width:400px; max-width:94vw; color:#f8fafc; box-shadow:0 20px 45px rgba(0,0,0,0.85); text-align:center;">
+    <div style="font-size:36px; margin-bottom:8px;">🔄</div>
+    <h3 id="resetBattModalTitle" style="margin:0 0 8px 0; font-size:18px; font-weight:800; color:#ffffff;">Reset Daftar Baterai</h3>
+    <p id="resetBattModalDesc" style="margin:0 0 20px 0; font-size:14px; color:#cbd5e1; line-height:1.5;">
+      Reset daftar baterai sekarang? Modul akan merestart dan memindai ulang baterai yang terpasang.
+    </p>
+    <div id="resetBattModalBtns" style="display:flex; gap:10px; justify-content:center;">
+      <button type="button" onclick="tutupModalResetBatt()"
+              style="flex:1; background:#334155; color:#e2e8f0; border:none; padding:10px 14px; border-radius:10px; font-size:14px; font-weight:bold; cursor:pointer;">
+        Batal
+      </button>
+      <button type="button" onclick="eksekusiResetDaftarBaterai()"
+              style="flex:1; background:#2563eb; color:#ffffff; border:none; padding:10px 14px; border-radius:10px; font-size:14px; font-weight:bold; cursor:pointer;">
+        OK
+      </button>
+    </div>
+  </div>
+</div>
 
 </body></html>
