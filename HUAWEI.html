@@ -2387,8 +2387,11 @@ function handleJSON(topic, message){
    } else if (topic.endsWith("/status")) {
       try {
         const res = JSON.parse(message.toString());
-        if (typeof showSettingStatus === "function") {
-          showSettingStatus(res.ok, (res.ok ? "✅ " : "❌ ") + res.msg);
+        if (res.msg && res.msg.startsWith("SUKSES|")) {
+            showOtaSuccessPopup(res.msg.split("|")[1] || "Pembaruan Firmware Sudah Berhasil");
+          } else if (typeof showSettingStatus === "function") {
+            showSettingStatus(res.ok, (res.ok ? "✅ " : "❌ ") + res.msg);
+          }
         }
       } catch (e) {}
     } else {
@@ -3294,7 +3297,11 @@ function updateModal() {
           if (topic === statusTopic) {
             try {
               const res = JSON.parse(message.toString());
-              showSettingStatus(res.ok, (res.ok ? "✅ " : "❌ ") + res.msg);
+               if (res.msg && res.msg.startsWith("SUKSES|")) {
+               showOtaSuccessPopup(res.msg.split("|")[1] || "Pembaruan Firmware Sudah Berhasil");
+             } else if (typeof showSettingStatus === "function") {
+               showSettingStatus(res.ok, (res.ok ? "✅ " : "❌ ") + res.msg);
+             }
             } catch (e) {}
           }
         });
