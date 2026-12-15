@@ -2330,7 +2330,21 @@ function kirimPerintahCloudOta() {
   }
 
   tutupModalCloudOta();
-  alert("Perintah Cloud OTA Update dikirim! Pantau notifikasi status MQTT pada layar.");
+  tampilNotifKustom("☁️ Cloud OTA Update", "Perintah Cloud OTA Update dikirim! Pantau notifikasi status MQTT pada layar.");
+}
+
+function tampilNotifKustom(judul, pesan) {
+  const modal = document.getElementById("resetBattConfirmModal");
+  const title = document.getElementById("resetBattModalTitle");
+  const desc  = document.getElementById("resetBattModalDesc");
+  const btns  = document.getElementById("resetBattModalBtns");
+
+  if (!modal) return;
+  title.innerText = judul;
+  desc.innerText  = pesan;
+  btns.style.display = "none";
+  modal.style.display = "flex";
+  setTimeout(tutupModalResetBatt, 2500);
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -2775,7 +2789,10 @@ if (cyclesElem) {
     }
 
     if (cmdType === "MUTE_BUZZER") {
-      alert(isPhoneAlarmMuted ? "Buzzer ESP8266 & Suara HP DIBISUKAN (Muted)!" : "Suara Alarm DIAKTIFKAN kembali!");
+      tampilNotifKustom(
+        isPhoneAlarmMuted ? "🔇 Status Buzzer" : "🔊 Status Buzzer",
+        isPhoneAlarmMuted ? "Buzzer & Suara HP DIBISUKAN (Muted)!" : "Suara Alarm DIAKTIFKAN kembali!"
+      );
     }
   }
   
