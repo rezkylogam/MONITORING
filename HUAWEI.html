@@ -1254,6 +1254,7 @@
            <a id="bmsSettingBtn" href="#" class="block px-5 py-3.5 text-xl hover:bg-gray-100 font-bold text-blue-600">⚙ Setting BMS</a>
            <a id="btnNightSyncDropdown" href="#" onclick="event.preventDefault(); toggleNightSyncDirect();" class="block px-5 py-3.5 text-xl hover:bg-gray-100 font-bold text-amber-600">🌙 Aktivasi : <span id="nightSyncLabel" class="text-emerald-600">ON</span></a>
            <a href="#" onclick="event.preventDefault(); resetDaftarBaterai();" class="block px-5 py-3.5 text-xl hover:bg-gray-100 font-bold text-rose-600 border-t border-gray-200">🔄 Reset Daftar Baterai</a>
+           <a href="#" onclick="event.preventDefault(); bukaModalCloudOta();" class="block px-5 py-3.5 text-xl hover:bg-gray-100 font-bold text-indigo-600 border-t border-gray-200">☁️ Cloud OTA Update</a>
         </div>
       </div>
     </div>
@@ -2285,6 +2286,51 @@ function eksekusiResetDaftarBaterai() {
   document.getElementById("resetBattModalDesc").innerText = "Modul sedang merestart dan memindai ulang unit baterai yang terpasang...";
   document.getElementById("resetBattModalBtns").style.display = "none";
   setTimeout(tutupModalResetBatt, 3000);
+}
+
+function bukaModalCloudOta() {
+  closeGearDropdown();
+  const modal = document.getElementById("cloudOtaModal");
+  if (modal) modal.style.display = "flex";
+}
+
+function tutupModalCloudOta() {
+  const modal = document.getElementById("cloudOtaModal");
+  if (modal) modal.style.display = "none";
+}
+
+function updateOtaUrlPreview() {
+  const board = document.getElementById("otaBoardType").value;
+  const urlInput = document.getElementById("otaBinUrl");
+  urlInput.value = (board === "esp8266")
+    ? "https://githubusercontent.com"
+    : "https://githubusercontent.com";
+}
+
+function kirimPerintahCloudOta() {
+  const lid = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
+    ? currentActiveLogger
+    : (typeof getTargetLoggerId === "function" ? getTargetLoggerId() : "");
+
+  const pin = document.getElementById("otaAdminPin").value.trim();
+  const url = document.getElementById("otaBinUrl").value.trim();
+
+  if (!lid || lid === "-") { alert("ID Logger belum diatur!"); return; }
+  if (!pin) { alert("Masukkan PIN Admin terlebih dahulu!"); return; }
+  if (!url.startsWith("http")) { alert("URL file .bin tidak valid!"); return; }
+
+  const payload = JSON.stringify({ pin: pin, cmd: "OTA_UPDATE", url: url });
+
+  if (typeof multiMqttClients !== "undefined" && multiMqttClients.length > 0) {
+    multiMqttClients.forEach(c => {
+      if (c && c.connected) c.publish(`${lid}/seting`, payload);
+    });
+  } else if (typeof client !== "undefined" && client && client.connected) {
+    client.publish(`${lid}/seting`, payload);
+  }
+
+  tutupModalCloudOta();
+  alert("Perintah Cloud OTA Update dikirim! Pantau notifikasi status MQTT pada layar.");
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -5361,6 +5407,43 @@ function saveDashboardScrambleKey() {
       <button type="button" onclick="eksekusiResetDaftarBaterai()"
               style="flex:1; background:#2563eb; color:#ffffff; border:none; padding:16px 20px; border-radius:14px; font-size:19px; font-weight:800; cursor:pointer;">
         OK
+      </button>
+    </div>
+  </div>
+</div>
+  
+<!-- MODAL CLOUD OTA UPDATE FIRMWARE JARAK JAUH -->
+<div id="cloudOtaModal" onclick="if(event.target===this) tutupModalCloudOta()"
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:9999; align-items:center; justify-content:center; padding:12px;">
+  <div style="background:#161922; border:2px solid #334155; border-radius:22px; padding:30px; width:560px; max-width:95vw; color:#f8fafc; box-shadow:0 25px 55px rgba(0,0,0,0.9);">
+    <h3 style="margin:0 0 8px 0; font-size:24px; font-weight:800; color:#ffffff; text-align:center;">☁️ Cloud OTA Update Firmware</h3>
+    <p style="margin:0 0 18px 0; font-size:15px; color:#94a3b8; text-align:center;">
+      Modul akan mengunduh pembaruan langsung dari server GitHub tanpa mengirim file .bin ke user.
+    </p>
+
+    <label style="display:block; font-size:14px; font-weight:bold; color:#cbd5e1; margin-bottom:6px;">Pilih Tipe Board Modul:</label>
+    <select id="otaBoardType" onchange="updateOtaUrlPreview()"
+            style="width:100%; padding:12px; border-radius:10px; border:1px solid #475569; background:#1e222d; color:#fff; font-size:16px; margin-bottom:14px;">
+      <option value="esp32">ESP32 DevKit V1 (fw_esp32.bin)</option>
+      <option value="esp8266">ESP8266 NodeMCU V3 (fw_esp8266.bin)</option>
+    </select>
+
+    <label style="display:block; font-size:14px; font-weight:bold; color:#cbd5e1; margin-bottom:6px;">URL File Firmware (.bin):</label>
+    <input id="otaBinUrl" type="text" value="https://githubusercontent.com"
+           style="width:100%; padding:12px; border-radius:10px; border:1px solid #475569; background:#1e222d; color:#38bdf8; font-size:14px; margin-bottom:14px; box-sizing:border-box;">
+
+    <label style="display:block; font-size:14px; font-weight:bold; color:#fb923c; margin-bottom:6px;">PIN Admin (Wajib):</label>
+    <input id="otaAdminPin" type="password" placeholder="Masukkan PIN Admin"
+           style="width:100%; padding:12px; border-radius:10px; border:1px solid #475569; background:#1e222d; color:#fff; font-size:16px; margin-bottom:20px; box-sizing:border-box;">
+
+    <div style="display:flex; gap:12px;">
+      <button type="button" onclick="tutupModalCloudOta()"
+              style="flex:1; background:#334155; color:#f1f5f9; border:none; padding:14px; border-radius:12px; font-size:17px; font-weight:bold; cursor:pointer;">
+        Batal
+      </button>
+      <button type="button" onclick="kirimPerintahCloudOta()"
+              style="flex:1; background:#4f46e5; color:#ffffff; border:none; padding:14px; border-radius:12px; font-size:17px; font-weight:bold; cursor:pointer;">
+        Mulai Update
       </button>
     </div>
   </div>
