@@ -2392,9 +2392,8 @@ function handleJSON(topic, message){
           } else if (typeof showSettingStatus === "function") {
             showSettingStatus(res.ok, (res.ok ? "✅ " : "❌ ") + res.msg);
           }
-        }
-      } catch (e) {}
-    } else {
+        } catch (e) {}
+      } else {
 
       try {
         const cleanJsonStr = unscrambleMqttPayload(message.toString());
