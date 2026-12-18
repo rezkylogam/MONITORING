@@ -4170,7 +4170,7 @@ function updateModal() {
   }, 1000);
 
   // ID Logger pemilik sistem dengan 2 MPPT (Samoto & Techfine)
-  const OWNER_MPPT_LOGGER_ID = "1698154279";
+  const OWNER_MPPT_LOGGER_ID = "6212528115";
 
   function isOwnerMpptSystem() {
     const activeId = (typeof currentActiveLogger !== "undefined" && currentActiveLogger)
@@ -4237,7 +4237,7 @@ function updateModal() {
     }
   }
 
-  // Listener MQTT MPPT hanya aktif jika ID Logger adalah milik Anda (1698154279)
+  // Listener MQTT MPPT hanya aktif jika ID Logger adalah milik Anda (6212528115)
   (function initMpptEnergyMerge() {
     setTimeout(() => {
       if (!isOwnerMpptSystem()) return;
